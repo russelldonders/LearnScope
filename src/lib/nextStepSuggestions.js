@@ -39,8 +39,8 @@ export function goalProgressSummary(goal, statements, now = new Date()) {
 // Asks AI for a next step on this skill. Only what the learner already sees
 // on the skill's page is sent: its name, levels and target, the level guide,
 // its goals with how they went, and the latest activities logged for it.
-// Returns { summary, goals: [{ text, reason }], activities: [{ title, reason }] };
-// nothing is saved here.
+// Returns { goals: [{ text, reason }], activities: [{ title, reason }] }, at
+// most one of each; nothing is saved here.
 export async function suggestNextStep({
   skill,
   practicalLevel,

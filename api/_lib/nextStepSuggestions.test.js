@@ -50,27 +50,32 @@ describe('buildNextStepRequest', () => {
 describe('normalizeNextStep', () => {
   const request = { activeTitles: ['Run 3 times a week'] }
 
-  it('keeps a few suggestions with reasons, dropping repeats of current goals and of each other', () => {
+  it('keeps one goal and one activity with reasons, skipping repeats of current goals', () => {
     const result = normalizeNextStep({
-      summary: ' You are close to Capable. ',
       goals: [
         { text: 'run 3 times a week', reason: 'Already a goal' },
-        { text: 'Run 5 km in under 27 minutes', reason: 'You beat 30 minutes.' },
         { text: 'Run 10 km', reason: '' },
-        { text: 'Run 8 km by January', reason: 'Builds distance.' },
-        { text: 'One too many', reason: 'Over the limit.' },
+        { text: 'Run 5 km in under 27 minutes', reason: 'You beat 30 minutes.' },
+        { text: 'Run 8 km', reason: 'One too many.' },
       ],
       activities: [
         { title: 'Do a 20-minute interval run', reason: 'Speed.' },
-        { title: 'Do a 20-minute interval run', reason: 'Twice.' },
+        { title: 'Try a hill run', reason: 'One too many.' },
       ],
     }, request)
-    expect(result.summary).toBe('You are close to Capable.')
-    expect(result.goals.map((goal) => goal.text)).toEqual(['Run 5 km in under 27 minutes', 'Run 8 km by January'])
-    expect(result.activities).toEqual([{ title: 'Do a 20-minute interval run', reason: 'Speed.' }])
+    expect(result).toEqual({
+      goals: [{ text: 'Run 5 km in under 27 minutes', reason: 'You beat 30 minutes.' }],
+      activities: [{ title: 'Do a 20-minute interval run', reason: 'Speed.' }],
+    })
+  })
+
+  it('asks for one short, simple goal and activity', () => {
+    const { prompt } = buildNextStepRequest(body, '2026-11-29')
+    expect(prompt).toContain('one new goal, at most 8 words')
+    expect(prompt).toContain('one thing to try this week, at most 6 words')
   })
 
   it('is null when nothing usable came back', () => {
-    expect(normalizeNextStep({ summary: 'x', goals: [], activities: [] }, request)).toBeNull()
+    expect(normalizeNextStep({ goals: [], activities: [] }, request)).toBeNull()
   })
 })

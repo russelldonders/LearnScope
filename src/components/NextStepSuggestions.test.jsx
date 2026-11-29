@@ -8,7 +8,6 @@ const { default: NextStepSuggestions } = await import('./NextStepSuggestions')
 afterEach(cleanup)
 
 const suggestions = {
-  summary: 'You are close to Capable.',
   goals: [{ text: 'Run 5 km in under 27 minutes', reason: 'You beat 30 minutes.' }],
   activities: [{ title: 'Do a 20-minute interval run', reason: 'Builds speed.' }],
 }
@@ -22,7 +21,7 @@ function renderPanel(props = {}) {
 describe('NextStepSuggestions', () => {
   it('shows each suggestion with why, and hands a chosen one on', () => {
     const handlers = renderPanel()
-    expect(screen.getByText('You are close to Capable.')).toBeInTheDocument()
+    expect(screen.getByText('A goal to set')).toBeInTheDocument()
     expect(screen.getByText('You beat 30 minutes.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Set this goal: Run 5 km in under 27 minutes' }))
     expect(handlers.onUseGoal).toHaveBeenCalledWith('Run 5 km in under 27 minutes')

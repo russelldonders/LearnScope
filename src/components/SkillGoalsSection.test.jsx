@@ -88,7 +88,6 @@ describe('a goal on the skill page', () => {
 describe('suggesting a next step', () => {
   it('sends the skill’s levels, target, goals and activities, then starts a chosen goal or activity', async () => {
     suggestNextStep.mockResolvedValue({
-      summary: 'Nearly Capable.',
       goals: [{ text: '50 push-ups a day', reason: 'A step up.' }],
       activities: [{ title: 'Try diamond push-ups', reason: 'Variety.' }],
     })
@@ -96,7 +95,7 @@ describe('suggesting a next step', () => {
     const target = { target_level: 3, target_date: null }
     renderSection({ practicalLevel: 2, knowledgeLevel: 1, target, onLogActivity })
     fireEvent.click(await screen.findByRole('button', { name: 'Suggest a next step' }))
-    expect(await screen.findByText('Nearly Capable.')).toBeInTheDocument()
+    expect(await screen.findByText('A step up.')).toBeInTheDocument()
     expect(suggestNextStep).toHaveBeenCalledWith(expect.objectContaining({ practicalLevel: 2, knowledgeLevel: 1, target, goals, language: 'en' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Log it once done: Try diamond push-ups' }))

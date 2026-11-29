@@ -1,7 +1,7 @@
 import { useLanguage } from '../context/LanguageContext'
 
-// What AI suggested as the next step on a skill: a line on where the learner
-// is, then goals to set and things to try, each with why. Choosing one only
+// What AI suggested as the next step on a skill: a goal to set and a thing
+// to try, each with why. Choosing one only
 // starts the usual flow -- a goal opens the goal form with it written in, an
 // activity opens the quick log once it's been done -- so nothing is saved
 // until the learner confirms it there.
@@ -26,8 +26,6 @@ export default function NextStepSuggestions({ suggestions, loading, error, onUse
 
       {suggestions && !loading && (
         <>
-          {suggestions.summary && <p className="mt-1 text-sm text-ink">{suggestions.summary}</p>}
-
           {suggestions.goals.length > 0 && (
             <SuggestionList
               heading={t('skillGoals.nextStep.goalsHeading')}

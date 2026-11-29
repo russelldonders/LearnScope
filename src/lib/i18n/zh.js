@@ -2645,7 +2645,7 @@ export default {
       heading: '你的下一步',
       loading: '正在查看你的水平、目标和活动…',
       goalsHeading: '可设定的目标',
-      activitiesHeading: '可以尝试',
+      activitiesHeading: '可以尝试的事',
       useGoal: '设定此目标',
       logActivity: '完成后记录',
       again: '重新建议',

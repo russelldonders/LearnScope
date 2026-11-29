@@ -1,5 +1,5 @@
-// Suggests a next step for one of the learner's skills: a goal or two to set
-// and a few activities to try, from where they are now -- their levels and
+// Suggests a next step for one of the learner's skills: a goal to set and an
+// activity to try, from where they are now -- their levels and
 // target, the goals they have (and how those went) and what they've been
 // doing lately. The model only proposes: a goal idea goes through the usual
 // goal drafting and review, an activity is only logged once the learner has
@@ -8,8 +8,9 @@ import { LANGUAGE_NAMES, clean, resolveToday } from './skillGoalDraft.js'
 
 const MAX_GOALS_IN = 20
 const MAX_ACTIVITIES_IN = 25
-const MAX_GOAL_SUGGESTIONS = 2
-const MAX_ACTIVITY_SUGGESTIONS = 3
+// One of each, kept short: more read as homework rather than a next step.
+const MAX_GOAL_SUGGESTIONS = 1
+const MAX_ACTIVITY_SUGGESTIONS = 1
 const GOAL_STATUSES = ['active', 'achieved', 'stopped', 'replaced']
 const LEVELS = [1, 2, 3, 4, 5]
 const PRACTICAL_LABELS = { 1: 'Beginner', 2: 'Developing', 3: 'Capable', 4: 'Skilled', 5: 'Expert' }
@@ -28,11 +29,10 @@ const suggestion = (textKey) => ({
 export const NEXT_STEP_SCHEMA = {
   type: 'object',
   properties: {
-    summary: { type: 'string' },
     goals: { type: 'array', items: suggestion('text') },
     activities: { type: 'array', items: suggestion('title') },
   },
-  required: ['summary', 'goals', 'activities'],
+  required: ['goals', 'activities'],
   additionalProperties: false,
 }
 
@@ -120,11 +120,10 @@ ${goals.length ? goals.map(goalLine).join('\n') : '(none yet)'}
 What they have done recently, newest first:
 ${activities.length ? activities.map((a) => `- ${a.date}: ${a.title}${a.detail ? ` (${a.detail})` : ''}`).join('\n') : '(nothing logged yet)'}
 
-Suggest how they can move towards the next level, building on what they have actually been doing:
-- goals: up to ${MAX_GOAL_SUGGESTIONS} new goals. Each "text" is the goal as the learner would type it: one sentence, measurable, with a number and a rhythm or date where it fits (e.g. "Run 5 km in under 27 minutes by 31 January", "3 sets of 25 push-ups, 4 times a week"). Pitch it just beyond their recent results: a step up from a goal they achieved or are beating, a more manageable version of one they keep missing. Never repeat one of their current goals${activeTitles.length ? ` (${activeTitles.map((title) => `"${title}"`).join(', ')})` : ''}. Suggest none if their current goals already cover the next step well.
-- activities: up to ${MAX_ACTIVITY_SUGGESTIONS} concrete things to do in the next week or so, each "title" a short action (e.g. "Do a 20-minute interval run"), mixing practice that stretches them with knowledge where that is the weaker side.
-- reason: one short sentence each on why this helps now, pointing at their levels, goals or recent activity -- never generic.
-- summary: one short sentence, addressed to them, on where they are and what the next stage asks of them.
+Suggest ONE small next step towards the next level, building on what they have actually been doing. Keep it simple: everyday words, no jargon, nothing that combines several targets.
+- goals: one new goal, at most 8 words, with a single number to aim for (e.g. "Run 5 km in under 27 minutes", "25 push-ups in one go"). Pitch it just beyond their recent results: a small step up from a goal they achieved or are beating, an easier version of one they keep missing. Never repeat one of their current goals${activeTitles.length ? ` (${activeTitles.map((title) => `"${title}"`).join(', ')})` : ''}. Return an empty list if their current goals already cover the next step.
+- activities: one thing to try this week, at most 6 words, doable in a single session (e.g. "Do a 20-minute interval run").
+- reason: at most 12 words each, on why it helps now, pointing at their goals, levels or recent activity.
 
 Keep everything safe, realistic and specific to "${skillName}". If something suggests the learner may be at risk (e.g. extreme dieting, overtraining through injury), make the suggestions gentle and suggest getting proper advice. Write every text in ${language}, in plain words, as "you".`
 
@@ -139,8 +138,8 @@ Keep everything safe, realistic and specific to "${skillName}". If something sug
   }
 }
 
-// Trims what came back to what the app shows: a few suggestions with a
-// reason each, none repeating a current goal or each other.
+// Trims what came back to what the app shows: a goal and an activity with a
+// reason each, neither repeating a current goal.
 export function normalizeNextStep(data, request) {
   const seen = new Set((request?.activeTitles ?? []).map((title) => title.toLowerCase()))
   const pick = (items, key, limit) => {
@@ -159,5 +158,5 @@ export function normalizeNextStep(data, request) {
   const goals = pick(data?.goals, 'text', MAX_GOAL_SUGGESTIONS)
   const activities = pick(data?.activities, 'title', MAX_ACTIVITY_SUGGESTIONS)
   if (!goals.length && !activities.length) return null
-  return { summary: clean(data?.summary, 300), goals, activities }
+  return { goals, activities }
 }
