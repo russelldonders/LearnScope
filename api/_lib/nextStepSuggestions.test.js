@@ -69,10 +69,11 @@ describe('normalizeNextStep', () => {
     })
   })
 
-  it('asks for one short, simple goal and activity', () => {
+  it('asks for one short, broad goal and activity, without exact numbers', () => {
     const { prompt } = buildNextStepRequest(body, '2026-11-29')
-    expect(prompt).toContain('one new goal, at most 8 words')
-    expect(prompt).toContain('one thing to try this week, at most 6 words')
+    expect(prompt).toContain('one new goal, at most 6 words')
+    expect(prompt).toContain('one kind of practice to try this week, at most 5 words')
+    expect(prompt).toContain('no exact numbers, times, distances or dates')
   })
 
   it('is null when nothing usable came back', () => {

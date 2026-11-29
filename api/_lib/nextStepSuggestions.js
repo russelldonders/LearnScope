@@ -8,7 +8,8 @@ import { LANGUAGE_NAMES, clean, resolveToday } from './skillGoalDraft.js'
 
 const MAX_GOALS_IN = 20
 const MAX_ACTIVITIES_IN = 25
-// One of each, kept short: more read as homework rather than a next step.
+// One of each, short and broad: more, or exact numbers, read as homework
+// rather than a next step.
 const MAX_GOAL_SUGGESTIONS = 1
 const MAX_ACTIVITY_SUGGESTIONS = 1
 const GOAL_STATUSES = ['active', 'achieved', 'stopped', 'replaced']
@@ -120,10 +121,10 @@ ${goals.length ? goals.map(goalLine).join('\n') : '(none yet)'}
 What they have done recently, newest first:
 ${activities.length ? activities.map((a) => `- ${a.date}: ${a.title}${a.detail ? ` (${a.detail})` : ''}`).join('\n') : '(nothing logged yet)'}
 
-Suggest ONE small next step towards the next level, building on what they have actually been doing. Keep it simple: everyday words, no jargon, nothing that combines several targets.
-- goals: one new goal, at most 8 words, with a single number to aim for (e.g. "Run 5 km in under 27 minutes", "25 push-ups in one go"). Pitch it just beyond their recent results: a small step up from a goal they achieved or are beating, an easier version of one they keep missing. Never repeat one of their current goals${activeTitles.length ? ` (${activeTitles.map((title) => `"${title}"`).join(', ')})` : ''}. Return an empty list if their current goals already cover the next step.
-- activities: one thing to try this week, at most 6 words, doable in a single session (e.g. "Do a 20-minute interval run").
-- reason: at most 12 words each, on why it helps now, pointing at their goals, levels or recent activity.
+Suggest ONE small next step towards the next level, building on what they have actually been doing. Keep it broad: a direction to head in, not a plan. Use everyday words, no jargon, and no exact numbers, times, distances or dates -- the learner fills in the details themselves.
+- goals: one new goal, at most 6 words (e.g. "Run a little further each week", "Do push-ups more often"). Pitch it as the natural next step from their recent results: a step up from a goal they achieved or are beating, an easier aim for one they keep missing. Never repeat one of their current goals${activeTitles.length ? ` (${activeTitles.map((title) => `"${title}"`).join(', ')})` : ''}. Return an empty list if their current goals already cover the next step.
+- activities: one kind of practice to try this week, at most 5 words (e.g. "Try an interval run").
+- reason: at most 12 words each, on why it helps now, in general terms.
 
 Keep everything safe, realistic and specific to "${skillName}". If something suggests the learner may be at risk (e.g. extreme dieting, overtraining through injury), make the suggestions gentle and suggest getting proper advice. Write every text in ${language}, in plain words, as "you".`
 
