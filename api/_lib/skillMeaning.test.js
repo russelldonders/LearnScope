@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const createTrackedMessage = vi.fn()
@@ -141,7 +141,7 @@ describe('every AI feature reads the skill’s meaning', () => {
   ])
   const callsAi = files.filter((file) => /createTrackedMessage\(/.test(readFileSync(file, 'utf8')))
 
-  it.each(callsAi.filter((file) => !NOT_ABOUT_A_SKILL.has(file.split('/').pop())))('%s', (file) => {
+  it.each(callsAi.filter((file) => !NOT_ABOUT_A_SKILL.has(basename(file))))('%s', (file) => {
     const source = readFileSync(file, 'utf8')
     expect(source).toMatch(/from '\.\/(_lib\/)?skillMeaning\.js'/)
   })
