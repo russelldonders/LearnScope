@@ -4,6 +4,9 @@ import { buildGoalDraftRequest, normalizeGoalDraft } from './_lib/skillGoalDraft
 import { buildActivityDraftRequest, normalizeActivityDraft } from './_lib/activityDraft.js'
 import { buildNextStepRequest, normalizeNextStep } from './_lib/nextStepSuggestions.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
+import { cleanMeaning, generateSkillMeaning, resolveSkillContext, skillMeaningRule, skillSubject } from './_lib/skillMeaning.js'
+import { LANGUAGE_NAMES } from './_lib/skillGoalDraft.js'
+import { supabaseAdmin } from './_lib/supabaseAdmin.js'
 import {
   buildRoleProfileSkillSuggestionRequest,
   normalizeRoleProfileSkillSuggestions,
@@ -40,6 +43,9 @@ const RECOMMENDATIONS_SCHEMA = {
   required: ['recommendations'],
   additionalProperties: false,
 }
+
+// Operations about one skill, whose prompts read it with its meaning.
+const SINGLE_SKILL_OPERATIONS = new Set(['tags', 'skill-goal', 'next-step'])
 
 function clean(value, maxLength) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
@@ -118,12 +124,12 @@ function buildTagSuggestionRequest(body) {
     refusalError: "Couldn't suggest tags for this.",
     failureError: 'Failed to suggest tags.',
     logLabel: 'suggest-tags',
-    prompt: `Suggest up to 3 short tags that best categorize the skill "${skillName.trim()}" -- broad, reusable categories (e.g. "Technical", "Leadership", "Languages", "Cooking"), not overly specific restatements of the skill name itself.
+    prompt: `Suggest up to 3 short tags that best categorize the skill ${skillSubject(skillName.trim(), body.skillMeaning)} -- broad, reusable categories (e.g. "Technical", "Leadership", "Languages", "Cooking"), not overly specific restatements of the skill name itself.
 
 Pick whichever tags are the best fit, freely inventing new ones as needed -- do not force a fit to an existing tag just to reuse it. For reference, these tags already exist and can be reused if one is a genuinely strong fit:
 ${existingList.length > 0 ? existingList.join(', ') : '(none yet)'}
 
-It's fine to suggest just one or two tags if that's all that genuinely applies. Use Title Case, 1-3 words per tag.`,
+It's fine to suggest just one or two tags if that's all that genuinely applies. Use Title Case, 1-3 words per tag.${skillMeaningRule(skillName.trim(), body.skillMeaning)}`,
   }
 }
 
@@ -145,7 +151,52 @@ export default async function handler(req, res) {
     return
   }
 
-  const body = req.body ?? {}
+  const body = { ...(req.body ?? {}) }
+
+  // What a skill name means, for a learner adding or describing one of their
+  // own skills: a meaning, and options when the name could mean more than one
+  // thing. Nothing is saved here.
+  if (body.operation === 'skill-meaning') {
+    const name = clean(body.skillName, 200)
+    if (!name) {
+      res.status(400).json({ error: 'Missing skillName' })
+      return
+    }
+    if (!(await consumeQuota(user.id, 'ai'))) {
+      sendQuotaExceeded(res)
+      return
+    }
+    try {
+      const result = await generateSkillMeaning({ name, userId: user.id, language: LANGUAGE_NAMES[body.language] ?? 'English' })
+      if (result) res.status(200).json(result)
+      else res.status(422).json({ error: "Couldn't say what this skill means. Describe it yourself instead." })
+    } catch (err) {
+      console.error('skill-meaning error:', err)
+      res.status(500).json({ error: 'Failed to describe this skill.' })
+    }
+    return
+  }
+  // An operation about one skill reads it with its one stored meaning (see
+  // _lib/skillMeaning.js), looked up here from the skill or library entry --
+  // never taken from the request, except for tags on a skill still being
+  // added, which only suggests tags to the learner adding it.
+  const clientMeaning = body.operation ? null : cleanMeaning(body.skillMeaning)
+  delete body.skillMeaning
+  if (SINGLE_SKILL_OPERATIONS.has(body.operation ?? 'tags') && (body.skillId || body.librarySkillId || body.skill?.id)) {
+    try {
+      const context = await resolveSkillContext({
+        accessToken: authHeader.slice(7),
+        admin: supabaseAdmin(),
+        userId: user.id,
+        skillId: body.skillId ?? body.skill?.id ?? null,
+        librarySkillId: body.librarySkillId ?? null,
+      })
+      body.skillMeaning = context.meaning
+    } catch (err) {
+      console.error('suggest-tags skill meaning error:', err)
+    }
+  }
+  if (!body.skillMeaning && clientMeaning) body.skillMeaning = clientMeaning
   const request = body.operation === 'skill-goal'
     ? buildGoalDraftRequest(body)
     : body.operation === 'log-activity'

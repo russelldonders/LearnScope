@@ -4,6 +4,7 @@ import { consumeQuota, sendQuotaExceeded } from './quota.js'
 import { assessmentQuestionListSchema, buildCourseDraftRequest, checkGeneratedCourseDraft, isUsableAssessmentQuestion, learningSectionListSchema } from './courseDraft.js'
 import { supabaseAdmin } from './supabaseAdmin.js'
 import { createTrackedMessage } from './trackedAnthropic.js'
+import { libraryMeaning, skillMeaningRule } from './skillMeaning.js'
 
 // A job still running after the function's own time limit (300s in
 // vercel.json) was cut off and will never finish. Past this, it's failed.
@@ -349,7 +350,7 @@ async function startJob(req, res, caller) {
   const admin = supabaseAdmin()
   const [{ data: systemOrganisation, error: organisationError }, { data: skill, error: skillError }] = await Promise.all([
     admin.from('organisations').select('id').eq('id', organisationId).eq('is_system', true).eq('status', 'active').maybeSingle(),
-    admin.from('skill_library').select('id').eq('id', skillId).eq('status', 'active').maybeSingle(),
+    admin.from('skill_library').select('id, name, description').eq('id', skillId).eq('status', 'active').maybeSingle(),
   ])
   if (organisationError || skillError) {
     console.error('skill course job validation error:', organisationError ?? skillError)
@@ -363,6 +364,13 @@ async function startJob(req, res, caller) {
   if (!(await consumeQuota(caller.id, 'ai'))) {
     sendQuotaExceeded(res)
     return
+  }
+  // The course reads the skill with its one stored meaning, like every
+  // other AI feature does.
+  try {
+    request.prompt += skillMeaningRule(skill.name.trim(), await libraryMeaning({ admin, entry: skill, userId: caller.id }))
+  } catch (err) {
+    console.error('skill course generation skill meaning error:', err)
   }
 
   const now = new Date().toISOString()

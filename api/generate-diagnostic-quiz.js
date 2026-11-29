@@ -1,7 +1,7 @@
 import { verifySupabaseUser } from './_lib/auth.js'
 import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
 import { supabaseAdmin } from './_lib/supabaseAdmin.js'
-import { readableLibrarySkillName } from './_lib/skillLibrary.js'
+import { libraryMeaning, resolveSkillContext, skillMeaningRule, skillSubject } from './_lib/skillMeaning.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
 import {
   ASSESSMENT_QUESTION_TYPES,
@@ -71,7 +71,7 @@ function prepareQuestion(raw) {
   return { ...question, items, points: 1 }
 }
 
-function buildPrompt({ skillName, level, count, existingTitles }) {
+function buildPrompt({ skillName, meaning, level, count, existingTitles }) {
   const levelLabel = KNOWLEDGE_LEVEL_LABELS[level]
   const avoid = existingTitles.length
     ? `\n\nThese questions already exist for this level -- write different ones that test other points, not rewordings:\n${existingTitles
@@ -79,7 +79,7 @@ function buildPrompt({ skillName, level, count, existingTitles }) {
         .map((title) => `- ${title}`)
         .join('\n')}`
     : ''
-  return `Write ${count} scored test questions that check whether someone's theoretical knowledge of "${skillName}" genuinely reaches the "${levelLabel}" level (level ${level} of 5 on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).
+  return `Write ${count} scored test questions that check whether someone's theoretical knowledge of ${skillSubject(skillName, meaning)} genuinely reaches the "${levelLabel}" level (level ${level} of 5 on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).
 
 Pitch every question at level ${level}: someone genuinely at this level should get most right, someone below it should struggle with several. Each question tests one clear point. No trick questions or ambiguous wording.
 
@@ -95,10 +95,10 @@ Mostly use single and multiple; use the others only where the content genuinely 
 
 For each question: type "test_question", content = the question, secondaryContent = one sentence explaining the right answer, points 1. For fields a question doesn't use, use an empty string, level 2, variant "info", align "left", unit "", tolerance 0, and for items value 0 and correct false. Plain text only.${avoid}
 
-Return exactly ${count} questions.`
+Return exactly ${count} questions.${skillMeaningRule(skillName, meaning)}`
 }
 
-async function generateQuestions({ userId, skillName, level, count, existingTitles }) {
+async function generateQuestions({ userId, skillName, meaning, level, count, existingTitles }) {
   const response = await createTrackedMessage({
     feature: 'diagnostic_quiz_generation',
     userId,
@@ -108,7 +108,7 @@ async function generateQuestions({ userId, skillName, level, count, existingTitl
       output_config: {
         format: { type: 'json_schema', schema: assessmentQuestionListSchema(ASSESSMENT_QUESTION_TYPES) },
       },
-      messages: [{ role: 'user', content: buildPrompt({ skillName, level, count, existingTitles }) }],
+      messages: [{ role: 'user', content: buildPrompt({ skillName, meaning, level, count, existingTitles }) }],
     },
   })
   if (response.stop_reason === 'refusal') {
@@ -186,20 +186,17 @@ function sendError(res, err, fallback) {
 // learner has run out of unseen ones; or a one-off generated set for a skill
 // with no readable library entry.
 async function selectQuestions(admin, { user, accessToken, skill, level }) {
-  let librarySkillId = skill.library_skill_id
-  let skillName = String(skill.name ?? '').slice(0, MAX_SKILL_NAME_LENGTH).trim()
-
   // Pools are keyed by library skill and generated from that entry's own
-  // name; a library entry the learner can't see just means no pool.
-  if (librarySkillId) {
-    const libraryName = await readableLibrarySkillName(accessToken, librarySkillId)
-    if (libraryName) skillName = libraryName.trim()
-    else librarySkillId = null
-  }
+  // name and meaning; a library entry the learner can't see just means no
+  // pool, and questions from their own skill's name and meaning.
+  const context = await resolveSkillContext({ accessToken, admin, userId: user.id, skill })
+  const librarySkillId = context.librarySkillId
+  const skillName = (context.name || String(skill.name ?? '')).slice(0, MAX_SKILL_NAME_LENGTH).trim()
+  const meaning = context.meaning
 
   if (!librarySkillId) {
     if (!(await consumeQuota(user.id, 'ai'))) return { quotaExceeded: true }
-    const generated = await generateQuestions({ userId: user.id, skillName, level, count: QUIZ_LENGTH, existingTitles: [] })
+    const generated = await generateQuestions({ userId: user.id, skillName, meaning, level, count: QUIZ_LENGTH, existingTitles: [] })
     return { librarySkillId: null, questions: generated }
   }
 
@@ -227,6 +224,7 @@ async function selectQuestions(admin, { user, accessToken, skill, level }) {
         const generated = await generateQuestions({
           userId: user.id,
           skillName,
+          meaning,
           level,
           count: room,
           existingTitles: pool.map((row) => row.question?.title).filter(Boolean),
@@ -620,7 +618,7 @@ async function adminGenerate(req, res, { user }) {
   try {
     const { data: librarySkill, error: libraryError } = await admin
       .from('skill_library')
-      .select('name')
+      .select('id, name, description')
       .eq('id', librarySkillId)
       .maybeSingle()
     if (libraryError) throw libraryError
@@ -636,6 +634,7 @@ async function adminGenerate(req, res, { user }) {
     const generated = await generateQuestions({
       userId: user.id,
       skillName: librarySkill.name.trim(),
+      meaning: await libraryMeaning({ admin, entry: librarySkill, userId: user.id }),
       level,
       count,
       existingTitles: pool.map((row) => row.question?.title).filter(Boolean),

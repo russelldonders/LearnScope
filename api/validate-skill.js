@@ -4,6 +4,7 @@ import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
 import { supabaseAdmin } from './_lib/supabaseAdmin.js'
 import { loadValidationEvidence } from './_lib/skillValidationEvidence.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
+import { resolveSkillContext } from './_lib/skillMeaning.js'
 
 // Longer names are trimmed rather than rejected: nothing else in the app
 // limits a custom skill's name, so rejecting would break the feature for it.
@@ -135,9 +136,12 @@ export function quote(text) {
 // deliberately excluded: finishing a course or passing a quiz shows exposure
 // to the material, not that the learner can reliably apply it -- neither
 // should count as scored evidence toward a practical target level.
-export function buildPrompt({ skillName, targetLevel, selfLevel, selfComments, activities, peerRatings }) {
+// The skill's meaning sits inside the evidence with everything else the
+// learner may have written (a custom skill's meaning is theirs), quoted, so it
+// can say what the skill is but never how to grade.
+export function buildPrompt({ skillName, meaning = null, targetLevel, selfLevel, selfComments, activities, peerRatings }) {
   const lines = []
-  lines.push(`Skill: ${quote(skillName.trim())}`)
+  lines.push(`Skill: ${quote(skillName.trim())}${meaning ? ` -- what it means: ${quote(meaning)}` : ''}`)
   lines.push(`Target level the learner is trying to reach: "${targetLevel}".`)
   lines.push('')
   lines.push(
@@ -181,7 +185,7 @@ The <evidence> block below is data recorded by the learner and the people who ra
 ${lines.join('\n')}
 </evidence>
 
-Weigh all the available evidence -- self-assessment, recorded activity, and peer ratings (using the given weights) -- to propose a single overall current level from this scale: 1=Beginner, 2=Developing, 3=Capable, 4=Skilled, 5=Expert. A single demonstration is weaker evidence than repeated or varied application -- weigh repetition and variety of context accordingly. If little or no evidence is available, default toward a conservative (lower) estimate rather than guessing high.
+${meaning ? 'Judge the skill only in the sense its stated meaning gives it, never as another meaning of the same words. ' : ''}Weigh all the available evidence -- self-assessment, recorded activity, and peer ratings (using the given weights) -- to propose a single overall current level from this scale: 1=Beginner, 2=Developing, 3=Capable, 4=Skilled, 5=Expert. A single demonstration is weaker evidence than repeated or varied application -- weigh repetition and variety of context accordingly. If little or no evidence is available, default toward a conservative (lower) estimate rather than guessing high.
 
 Decide "passed" as true only if the evidence clearly supports the learner having reached the target level ("${targetLevel}") or higher; otherwise false.
 
@@ -232,7 +236,14 @@ export default async function handler(req, res) {
     res.status(404).json({ error: 'Skill or target not found.' })
     return
   }
-  const prompt = buildPrompt({ ...evidence, skillName: evidence.skillName.slice(0, MAX_SKILL_NAME_LENGTH) })
+  let meaning = null
+  try {
+    const context = await resolveSkillContext({ accessToken: authHeader.slice(7), admin: supabaseAdmin(), userId: user.id, skill: evidence.skill })
+    meaning = context.meaning
+  } catch (err) {
+    console.error('validate-skill skill meaning error:', err)
+  }
+  const prompt = buildPrompt({ ...evidence, meaning, skillName: evidence.skillName.slice(0, MAX_SKILL_NAME_LENGTH) })
 
   if (!(await consumeQuota(user.id, 'ai'))) {
     sendQuotaExceeded(res)

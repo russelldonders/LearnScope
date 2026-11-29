@@ -82,7 +82,7 @@ async function run(query) {
 export async function loadValidationEvidence(db, userId, skillId) {
   if (typeof skillId !== 'string') return null
   const skill = await run(
-    db.from('skills').select('id, name, library_skill_id').eq('id', skillId).eq('user_id', userId).maybeSingle()
+    db.from('skills').select('id, user_id, name, description, library_skill_id').eq('id', skillId).eq('user_id', userId).maybeSingle()
   )
   if (!skill) return null
 
@@ -124,6 +124,8 @@ export async function loadValidationEvidence(db, userId, skillId) {
   const self = selfAssessments?.[0]
   return {
     skillName: skill.name,
+    // For the skill's stored meaning (see skillMeaning.js).
+    skill,
     targetLevel: LEVEL_LABELS[target.target_level],
     selfLevel: self ? LEVEL_LABELS[self.level] ?? null : null,
     selfComments: self?.comments ? String(self.comments).slice(0, 4000) : null,

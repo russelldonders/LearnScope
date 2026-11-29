@@ -81,7 +81,9 @@ export async function removeSkillTagLink(skillTagLinkId) {
 // AI-suggested tags for a skill name, preferring reuse of tags that
 // already exist. Purely a suggestion — nothing is applied until the user
 // clicks a suggested chip.
-export async function suggestTags(skillName, existingTags) {
+// skill ({ id, library_skill_id } once it exists, or { meaning } while it's
+// being added) lets the tags follow what the skill means.
+export async function suggestTags(skillName, existingTags, skill = null) {
   const {
     data: { session },
   } = await supabase.auth.getSession()
@@ -92,7 +94,13 @@ export async function suggestTags(skillName, existingTags) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.access_token}`,
     },
-    body: JSON.stringify({ skillName, existingTags }),
+    body: JSON.stringify({
+      skillName,
+      existingTags,
+      skillId: skill?.id ?? null,
+      librarySkillId: skill?.library_skill_id ?? null,
+      skillMeaning: skill?.meaning ?? null,
+    }),
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))

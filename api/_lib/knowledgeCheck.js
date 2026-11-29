@@ -208,7 +208,7 @@ export async function loadOwnSkill(admin, userId, skillId) {
   if (typeof skillId !== 'string' || !skillId) return null
   const { data, error } = await admin
     .from('skills')
-    .select('id, user_id, name, library_skill_id, lifecycle_stage, knowledge_level')
+    .select('id, user_id, name, description, library_skill_id, lifecycle_stage, knowledge_level')
     .eq('id', skillId)
     .eq('user_id', userId)
     .maybeSingle()

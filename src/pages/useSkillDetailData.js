@@ -55,7 +55,7 @@ export function useSkillDetailData(id) {
     setNotFound(false)
     const { data, error } = await supabase
       .from('skills')
-      .select('*, skill_library(is_private, knowledge_level_guide, practical_level_guide)')
+      .select('*, skill_library(is_private, description, knowledge_level_guide, practical_level_guide)')
       .eq('id', id)
       .eq('user_id', user.id)
       .maybeSingle()
@@ -72,6 +72,11 @@ export function useSkillDetailData(id) {
         ...data,
         knowledge_level_guide: library ? library.knowledge_level_guide ?? null : data.knowledge_level_guide,
         practical_level_guide: library ? library.practical_level_guide ?? null : data.practical_level_guide,
+        // What the skill means, which every AI feature reads: the library
+        // entry's description for a library skill, else the learner's own
+        // (skillMeaning.js on the server keeps to the same rule).
+        meaning: library ? library.description ?? null : data.description ?? null,
+        meaning_is_shared: Boolean(library),
       })
     }
     setLoadingSkill(false)

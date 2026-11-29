@@ -13,6 +13,7 @@ const FEATURE_LABELS = {
   experience_skill_recommendations: 'Experience skill recommendations',
   goal_drafting: 'Goal drafting',
   next_step_suggestions: 'Next step suggestions',
+  skill_meaning: 'Skill meanings',
   interview_plan: 'Interview preparation',
   interview_turn: 'Interview turns',
   level_guide_generation: 'Level guidance',

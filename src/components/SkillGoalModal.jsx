@@ -200,6 +200,7 @@ export default function SkillGoalModal({ skill = null, userId = null, goal = nul
       const result = await draftSkillGoal({
         text: goalText,
         skillName: skill?.name ?? null,
+        skillId: skill?.id ?? null,
         skills: picksSkill ? mySkills.map((other) => other.name) : null,
         existingGoals: goals,
         language,

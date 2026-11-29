@@ -1,6 +1,8 @@
 import { verifySupabaseUser } from './_lib/auth.js'
 import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
+import { resolveSkillContext, skillMeaningRule, skillSubject } from './_lib/skillMeaning.js'
+import { supabaseAdmin } from './_lib/supabaseAdmin.js'
 
 // Longer names are trimmed rather than rejected: nothing else in the app
 // limits a custom skill's name, so rejecting would break the feature for it.
@@ -20,9 +22,9 @@ const ASSESSMENT_SCHEMA = {
 // ratings are all evidence of what the learner has actually *done*.
 // Knowledge (e.g. a quiz score) is deliberately excluded: it belongs to a
 // separate axis and must never blend into or raise this practical estimate.
-function buildPrompt({ skillName, selfLevel, selfComments, activities, peerRatings }) {
+function buildPrompt({ skillName, meaning, selfLevel, selfComments, activities, peerRatings }) {
   const lines = []
-  lines.push(`Skill: "${skillName.trim()}"`)
+  lines.push(`Skill: ${skillSubject(skillName.trim(), meaning)}`)
   lines.push('')
   lines.push(
     'Practical proficiency scale (low to high): Beginner, Developing, Capable, Skilled, Expert.'
@@ -61,7 +63,7 @@ function buildPrompt({ skillName, selfLevel, selfComments, activities, peerRatin
 
 ${lines.join('\n')}
 
-Weigh all the available evidence -- self-assessment, recorded activity, and peer ratings (using the given weights) -- to propose a single overall level from this scale: 1=Beginner, 2=Developing, 3=Capable, 4=Skilled, 5=Expert. A single demonstration is weaker evidence than repeated or varied application -- weigh repetition and variety of context accordingly. If little or no evidence is available, default toward a conservative (lower) estimate rather than guessing high. Return the level as an integer 1-5, and a short 2-4 sentence explanation of how you weighed the inputs.`
+Weigh all the available evidence -- self-assessment, recorded activity, and peer ratings (using the given weights) -- to propose a single overall level from this scale: 1=Beginner, 2=Developing, 3=Capable, 4=Skilled, 5=Expert. A single demonstration is weaker evidence than repeated or varied application -- weigh repetition and variety of context accordingly. If little or no evidence is available, default toward a conservative (lower) estimate rather than guessing high. Return the level as an integer 1-5, and a short 2-4 sentence explanation of how you weighed the inputs.${skillMeaningRule(skillName.trim(), meaning)}`
 }
 
 export default async function handler(req, res) {
@@ -83,17 +85,34 @@ export default async function handler(req, res) {
   }
 
   let { skillName } = req.body ?? {}
-  const { selfLevel, selfComments, activities, peerRatings } = req.body ?? {}
+  const { skillId, selfLevel, selfComments, activities, peerRatings } = req.body ?? {}
   if (!skillName || typeof skillName !== 'string') {
     res.status(400).json({ error: 'Missing skillName' })
     return
   }
   skillName = skillName.slice(0, MAX_SKILL_NAME_LENGTH)
 
+  // What the skill means, as every other AI feature reads it.
+  let meaning = null
+  try {
+    const context = await resolveSkillContext({
+      accessToken: authHeader.slice(7),
+      admin: supabaseAdmin(),
+      userId: user.id,
+      skillId,
+      skillName,
+    })
+    skillName = context.name || skillName
+    meaning = context.meaning
+  } catch (err) {
+    console.error('assess-baseline skill meaning error:', err)
+  }
+
   // Free text from the learner is trimmed rather than rejected (the comment
   // box has no limit) -- it only bounds what gets sent to the model.
   const prompt = buildPrompt({
     skillName,
+    meaning,
     selfLevel,
     selfComments: typeof selfComments === 'string' ? selfComments.slice(0, 4000) : null,
     activities,

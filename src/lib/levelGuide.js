@@ -25,7 +25,11 @@ export function isCompleteLevelGuide(statements) {
   return Array.isArray(statements) && statements.length === 5 && statements.every((s) => typeof s === 'string' && s.trim())
 }
 
-export async function generateLevelGuide(axis, skillName, librarySkillId = null) {
+// skillId (the learner's own skill) lets the server read what the skill
+// means, so the definitions match the rest of the app's AI. regenerate (platform
+// admins, library entries only) replaces the stored text instead of only
+// filling an empty one.
+export async function generateLevelGuide(axis, skillName, librarySkillId = null, { skillId = null, regenerate = false } = {}) {
   const {
     data: { session },
   } = await supabase.auth.getSession()
@@ -35,7 +39,7 @@ export async function generateLevelGuide(axis, skillName, librarySkillId = null)
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.access_token}`,
     },
-    body: JSON.stringify({ skillName, axis, librarySkillId }),
+    body: JSON.stringify({ skillName, axis, librarySkillId, skillId, regenerate }),
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
@@ -73,7 +77,7 @@ async function resolveLevelGuide(skill, axis) {
   if (isCompleteLevelGuide(skill[column])) return skill[column]
   if (!skill.id) return []
 
-  const statements = await generateLevelGuide(axis, skill.name)
+  const statements = await generateLevelGuide(axis, skill.name, null, { skillId: skill.id })
   if (statements.length === 5) {
     const { error } = await supabase.from('skills').update({ [column]: statements }).eq('id', skill.id)
     if (error) console.error(`Failed to cache ${axis} level guide:`, error)

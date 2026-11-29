@@ -29,6 +29,7 @@ import SkillKnowledgeTab from './SkillKnowledgeTab'
 import SkillApplicationTab from './SkillApplicationTab'
 import SkillNetworkTab from './SkillNetworkTab'
 import SkillDetailDialogs from './SkillDetailDialogs'
+import SkillMeaning from '../components/SkillMeaning'
 import { timelineRows } from '../lib/activityTimeline'
 
 const DEMONSTRATE_TIMELINE_LENGTH = 5
@@ -574,6 +575,9 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 </button>
               </div>
             </div>
+
+            {/* What the skill means: every AI feature reads it this way. */}
+            <SkillMeaning skill={skill} onChange={(changes) => setSkill((current) => ({ ...current, ...changes }))} />
 
             {/* What's due or coming up for this skill -- the next
                 self-assessment and targets, soonest (or most overdue) first

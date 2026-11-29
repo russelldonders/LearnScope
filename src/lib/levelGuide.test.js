@@ -46,7 +46,7 @@ describe('ensureLevelGuide', () => {
     libraryRow = { id: 'lib1', practical_level_guide: null }
     const skill = { id: 's1', name: 'Python', library_skill_id: 'lib1' }
     expect(await ensureLevelGuide(skill, 'practical')).toEqual(GENERATED)
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ skillName: 'Python', axis: 'practical', librarySkillId: 'lib1' })
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ skillName: 'Python', axis: 'practical', librarySkillId: 'lib1', skillId: null, regenerate: false })
     // Never written to the learner's own row for a library skill.
     expect(skillUpdates).toEqual([])
   })

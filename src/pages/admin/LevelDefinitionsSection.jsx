@@ -32,7 +32,8 @@ export default function LevelDefinitionsSection({ skill, onSkillChange }) {
     <div>
       <h3 className="font-display text-lg text-ink mb-1">Level definitions</h3>
       <p className="text-xs text-secondary mb-2">
-        Everyone tracking {skill.name} sees these same descriptions. Edits apply straight away.
+        Everyone tracking {skill.name} sees these same descriptions. Edits apply straight away. They're
+        written from the skill's description{skill.description ? <> (“{skill.description}”)</> : ''} -- after changing it, rewrite them to match.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         {AXES.map((config) => (
@@ -50,6 +51,7 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
   const [draft, setDraft] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [confirmingRewrite, setConfirmingRewrite] = useState(false)
 
   function startEditing() {
     setDraft(current ? [...current] : ['', '', '', '', ''])
@@ -77,13 +79,16 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
     }
   }
 
-  async function handleGenerate() {
+  // regenerate: replace what's stored (e.g. after correcting the skill's
+  // description), rather than only filling an empty axis.
+  async function handleGenerate({ regenerate = false } = {}) {
     setBusy(true)
     setError(null)
+    setConfirmingRewrite(false)
     try {
-      // Server generates from the library entry's name and stores it on
-      // the shared row (only if still empty), returning the stored copy.
-      const statements = await generateLevelGuide(axis, skill.name, skill.id)
+      // Server generates from the library entry's name and description and
+      // stores it on the shared row, returning the stored copy.
+      const statements = await generateLevelGuide(axis, skill.name, skill.id, { regenerate })
       if (!isCompleteLevelGuide(statements)) throw new Error("Couldn't generate definitions for this skill.")
       onSkillChange({ ...skill, [column]: statements })
     } catch (err) {
@@ -105,14 +110,26 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
           <p className="text-xs text-secondary">{hint}</p>
         </div>
         {!editing && (
-          <button
-            type="button"
-            onClick={startEditing}
-            disabled={busy}
-            className="shrink-0 rounded-md border border-hairline text-ink py-1 px-2.5 text-xs font-medium hover:bg-paper disabled:opacity-60"
-          >
-            {current ? 'Edit' : 'Write manually'}
-          </button>
+          <div className="flex shrink-0 gap-2">
+            {current && (
+              <button
+                type="button"
+                onClick={() => setConfirmingRewrite(true)}
+                disabled={busy}
+                className="rounded-md border border-hairline text-ink py-1 px-2.5 text-xs font-medium hover:bg-paper disabled:opacity-60"
+              >
+                {busy ? 'Rewriting…' : 'Rewrite'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={startEditing}
+              disabled={busy}
+              className="rounded-md border border-hairline text-ink py-1 px-2.5 text-xs font-medium hover:bg-paper disabled:opacity-60"
+            >
+              {current ? 'Edit' : 'Write manually'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -157,6 +174,28 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
           </div>
         </form>
       ) : current ? (
+        <>
+        {confirmingRewrite && (
+          <div role="alertdialog" aria-labelledby={`${headingId}-rewrite`} className="mb-3 rounded-md border border-hairline bg-paper p-3">
+            <p id={`${headingId}-rewrite`} className="text-sm text-ink">
+              Replace these definitions with new ones written from the skill’s name and description? Everyone tracking
+              it will see the new text.
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={() => handleGenerate({ regenerate: true })} className="rounded-md bg-moss text-paper py-1 px-2.5 text-xs font-medium hover:opacity-90">
+                Replace them
+              </button>
+              <button type="button" onClick={() => setConfirmingRewrite(false)} className="rounded-md border border-hairline text-ink py-1 px-2.5 text-xs hover:bg-paper">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+        {error && !editing && (
+          <p role="alert" className="mb-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
         <ol className="space-y-2">
           {LEVELS.map((level, i) => (
             <li key={level} className="text-sm">
@@ -167,6 +206,7 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
             </li>
           ))}
         </ol>
+        </>
       ) : (
         <div>
           <p className="text-sm text-secondary">
@@ -175,7 +215,7 @@ function AxisDefinitions({ skill, config, onSkillChange }) {
           </p>
           <button
             type="button"
-            onClick={handleGenerate}
+            onClick={() => handleGenerate()}
             disabled={busy}
             className="mt-3 rounded-md bg-moss text-paper py-1.5 px-3 text-sm font-medium hover:opacity-90 disabled:opacity-60"
           >

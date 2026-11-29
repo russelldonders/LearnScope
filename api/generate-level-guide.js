@@ -1,6 +1,7 @@
 import { verifySupabaseUser } from './_lib/auth.js'
 import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
-import { readableLibrarySkillName } from './_lib/skillLibrary.js'
+import { readableLibrarySkill } from './_lib/skillLibrary.js'
+import { resolveSkillContext, skillMeaningRule, skillSubject } from './_lib/skillMeaning.js'
 import { supabaseAdmin } from './_lib/supabaseAdmin.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
 
@@ -27,7 +28,7 @@ const LEVEL_GUIDE_SCHEMA = {
 // functions of its own. Same schema, auth, and error handling either way;
 // only the prompt differs per axis.
 const PROMPTS = {
-  knowledge: (skillName) => `Write 5 short statements describing what a learner's theoretical knowledge and understanding of "${skillName}" looks like at each of 5 levels, from least to most developed:
+  knowledge: (skillName, meaning) => `Write 5 short statements describing what a learner's theoretical knowledge and understanding of ${skillSubject(skillName, meaning)} looks like at each of 5 levels, from least to most developed:
 
 1. Unfamiliar -- never studied it
 2. Aware -- basic awareness it exists
@@ -35,8 +36,8 @@ const PROMPTS = {
 4. Knowledgeable -- solid theoretical grasp
 5. Deep understanding -- comprehensive mastery
 
-For each level write one concise, second-person sentence (starting "You...") describing what that level of understanding specifically looks like for "${skillName}" -- not a generic description that could apply to any skill. Focus on what they know/understand in theory, not what they can practically do. Return exactly 5 statements in order from level 1 to level 5.`,
-  practical: (skillName) => `Write 5 short statements describing what a learner's demonstrated, practical ability at "${skillName}" looks like at each of 5 levels, from least to most developed:
+For each level write one concise, second-person sentence (starting "You...") describing what that level of understanding specifically looks like for "${skillName}" -- not a generic description that could apply to any skill. Focus on what they know/understand in theory, not what they can practically do. Return exactly 5 statements in order from level 1 to level 5.${skillMeaningRule(skillName, meaning)}`,
+  practical: (skillName, meaning) => `Write 5 short statements describing what a learner's demonstrated, practical ability at ${skillSubject(skillName, meaning)} looks like at each of 5 levels, from least to most developed:
 
 1. Beginner -- has observed it being done, hasn't tried it themselves
 2. Developing -- can attempt it with guidance, supervision, or a reference
@@ -44,7 +45,7 @@ For each level write one concise, second-person sentence (starting "You...") des
 4. Skilled -- confident handling harder or less familiar situations, not just the routine ones
 5. Expert -- others turn to them on this; they push quality or improve how it's done
 
-For each level write one concise, second-person sentence (starting "You...") describing what that level of demonstrated, hands-on ability specifically looks like for "${skillName}" -- not a generic description that could apply to any skill. Focus on what they can practically do, not what they understand in theory. Return exactly 5 statements in order from level 1 to level 5.`,
+For each level write one concise, second-person sentence (starting "You...") describing what that level of demonstrated, hands-on ability specifically looks like for "${skillName}" -- not a generic description that could apply to any skill. Focus on what they can practically do, not what they understand in theory. Return exactly 5 statements in order from level 1 to level 5.${skillMeaningRule(skillName, meaning)}`,
 }
 
 export default async function handler(req, res) {
@@ -66,7 +67,7 @@ export default async function handler(req, res) {
   }
 
   let { skillName } = req.body ?? {}
-  const { axis, librarySkillId } = req.body ?? {}
+  const { axis, librarySkillId, skillId, regenerate } = req.body ?? {}
   if (!skillName || typeof skillName !== 'string') {
     res.status(400).json({ error: 'Missing skillName' })
     return
@@ -81,24 +82,48 @@ export default async function handler(req, res) {
   // For a library skill the guide is shared by everyone tracking it, so it
   // is generated from the library entry's own name and cached here, server-
   // side -- learners can no longer write shared guide text themselves.
+  // A platform admin may replace a library entry's stored text, e.g. after
+  // correcting what the skill means; anyone else only ever fills an empty one.
   const guideColumn = `${axis}_level_guide`
   let cacheLibraryId = null
+  let replacing = false
+  let meaning = null
   try {
-    const libraryName = await readableLibrarySkillName(authHeader.slice(7), librarySkillId)
-    if (libraryName) {
-      skillName = libraryName
-      cacheLibraryId = librarySkillId
+    const entry = await readableLibrarySkill(authHeader.slice(7), librarySkillId)
+    if (entry) {
+      skillName = entry.name
+      cacheLibraryId = entry.id
+      if (regenerate === true) {
+        const { data: isAdmin, error: roleError } = await supabaseAdmin().rpc('is_platform_admin', { check_user_id: user.id })
+        if (roleError) throw roleError
+        if (!isAdmin) {
+          res.status(403).json({ error: 'Platform administrator access required.' })
+          return
+        }
+        replacing = true
+      }
       const { data: row, error } = await supabaseAdmin()
         .from('skill_library')
         .select(guideColumn)
         .eq('id', cacheLibraryId)
         .maybeSingle()
       if (error) throw error
-      if (row?.[guideColumn]?.length === 5) {
+      if (!replacing && row?.[guideColumn]?.length === 5) {
         res.status(200).json({ statements: row[guideColumn] })
         return
       }
     }
+    // Every prompt about a skill reads it with its one stored meaning.
+    const context = await resolveSkillContext({
+      accessToken: authHeader.slice(7),
+      admin: supabaseAdmin(),
+      userId: user.id,
+      librarySkillId: cacheLibraryId,
+      skillId,
+      skillName,
+    })
+    skillName = context.name || skillName
+    meaning = context.meaning
   } catch (err) {
     console.error(`generate-level-guide (${axis}) library lookup error:`, err)
     res.status(500).json({ error: 'Failed to generate level guidance.' })
@@ -120,7 +145,7 @@ export default async function handler(req, res) {
         output_config: {
           format: { type: 'json_schema', schema: LEVEL_GUIDE_SCHEMA },
         },
-        messages: [{ role: 'user', content: buildPrompt(skillName.trim()) }],
+        messages: [{ role: 'user', content: buildPrompt(skillName.trim(), meaning) }],
       },
     })
 
@@ -136,11 +161,12 @@ export default async function handler(req, res) {
       // replaces one that already landed (or an admin's edit) -- and then
       // answers with whatever is stored, so the caller sees the same
       // definitions as everyone else rather than its own losing draft.
-      const { error } = await supabaseAdmin()
+      let update = supabaseAdmin()
         .from('skill_library')
         .update({ [guideColumn]: data.statements })
         .eq('id', cacheLibraryId)
-        .is(guideColumn, null)
+      if (!replacing) update = update.is(guideColumn, null)
+      const { error } = await update
       if (error) console.error(`generate-level-guide (${axis}) cache error:`, error)
       const { data: stored, error: readError } = await supabaseAdmin()
         .from('skill_library')

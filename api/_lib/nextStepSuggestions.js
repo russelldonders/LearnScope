@@ -5,6 +5,7 @@
 // goal drafting and review, an activity is only logged once the learner has
 // done it and says so, so nothing is saved here.
 import { LANGUAGE_NAMES, clean, resolveToday } from './skillGoalDraft.js'
+import { skillMeaningRule, skillSubject } from './skillMeaning.js'
 
 const MAX_GOALS_IN = 20
 const MAX_ACTIVITIES_IN = 25
@@ -108,7 +109,7 @@ export function buildNextStepRequest(body, serverToday = new Date().toISOString(
       ? `They have no target set; the next stage is practical level ${practical + 1} (${PRACTICAL_LABELS[practical + 1]}).`
       : 'They have no target set.'
 
-  const prompt = `You are a supportive coach helping a learner take the next stage in "${skillName}". Today is ${today}.
+  const prompt = `You are a supportive coach helping a learner take the next stage in ${skillSubject(skillName, body.skillMeaning)}. Today is ${today}.
 
 Where they are:
 ${levelLine('Practical ability', practical, PRACTICAL_LABELS)}
@@ -126,7 +127,7 @@ Suggest ONE small next step towards the next level, building on what they have a
 - activities: one kind of practice to try this week, at most 5 words (e.g. "Try an interval run").
 - reason: at most 12 words each, on why it helps now, in general terms.
 
-Keep everything safe, realistic and specific to "${skillName}". If something suggests the learner may be at risk (e.g. extreme dieting, overtraining through injury), make the suggestions gentle and suggest getting proper advice. Write every text in ${language}, in plain words, as "you".`
+Keep everything safe, realistic and specific to "${skillName}". If something suggests the learner may be at risk (e.g. extreme dieting, overtraining through injury), make the suggestions gentle and suggest getting proper advice. Write every text in ${language}, in plain words, as "you".${skillMeaningRule(skillName, body.skillMeaning)}`
 
   return {
     schema: NEXT_STEP_SCHEMA,

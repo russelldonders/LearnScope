@@ -71,6 +71,7 @@ export async function suggestNextStep({
       operation: 'next-step',
       language,
       today: localDateString(),
+      skillId: skill.id,
       skill: {
         name: skill.name,
         practicalLevel,

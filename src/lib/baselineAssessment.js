@@ -35,6 +35,7 @@ export async function assessBaseline({ skill, selfLevel, selfComments, activitie
     },
     body: JSON.stringify({
       skillName: skill.name,
+      skillId: skill.id ?? null,
       selfLevel: selfLevel ? LEVEL_LABELS[selfLevel] : null,
       selfComments: selfComments || null,
       activities,

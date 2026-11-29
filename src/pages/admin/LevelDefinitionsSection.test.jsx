@@ -59,6 +59,17 @@ describe('LevelDefinitionsSection', () => {
     const practical = screen.getByRole('region', { name: 'Practical ability' })
     fireEvent.click(within(practical).getByRole('button', { name: 'Generate now' }))
     await waitFor(() => expect(onSkillChange).toHaveBeenCalledWith(expect.objectContaining({ practical_level_guide: ['g1', 'g2', 'g3', 'g4', 'g5'] })))
-    expect(generateLevelGuide).toHaveBeenCalledWith('practical', 'Python', 'lib1')
+    expect(generateLevelGuide).toHaveBeenCalledWith('practical', 'Python', 'lib1', { regenerate: false })
+  })
+
+  it('rewrites existing definitions only once the admin confirms', async () => {
+    const onSkillChange = vi.fn()
+    generateLevelGuide.mockClear()
+    render(<LevelDefinitionsSection skill={{ ...skill, practical_level_guide: ['a', 'b', 'c', 'd', 'e'] }} onSkillChange={onSkillChange} />)
+    const practical = screen.getByRole('region', { name: 'Practical ability' })
+    fireEvent.click(within(practical).getByRole('button', { name: 'Rewrite' }))
+    expect(generateLevelGuide).not.toHaveBeenCalled()
+    fireEvent.click(within(practical).getByRole('button', { name: 'Replace them' }))
+    await waitFor(() => expect(generateLevelGuide).toHaveBeenCalledWith('practical', 'Python', 'lib1', { regenerate: true }))
   })
 })

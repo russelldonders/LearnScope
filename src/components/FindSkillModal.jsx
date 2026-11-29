@@ -12,6 +12,7 @@ import { ensurePracticalLevelGuide } from '../lib/practicalLevelGuide'
 import SelfAssessSection from './SelfAssessSection'
 import AccessibleDialog from './AccessibleDialog'
 import { useLanguage } from '../context/LanguageContext'
+import { cleanMeaningInput, suggestSkillMeaning } from '../lib/skillMeaning'
 
 // 'search' / 'settings' create the skill itself; 'knowledge' / 'practical'
 // are the two rating steps that follow, each independently skippable since
@@ -21,7 +22,7 @@ import { useLanguage } from '../context/LanguageContext'
 // in the app (see SelfAssessSection).
 export default function FindSkillModal({ onClose, onCreated, experienceId }) {
   const { user } = useAuth()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [mode, setMode] = useState('search')
   const [query, setQuery] = useState('')
   const [libraryResults, setLibraryResults] = useState([])
@@ -37,6 +38,11 @@ export default function FindSkillModal({ onClose, onCreated, experienceId }) {
   const [createdSkill, setCreatedSkill] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  // A new skill whose name could mean different things ("Python") asks which
+  // one; the answer becomes the skill's meaning, which every AI feature reads.
+  const [meaningChoice, setMeaningChoice] = useState(null)
+  const [chosenMeaning, setChosenMeaning] = useState('')
+  const [customMeaning, setCustomMeaning] = useState('')
   const scrollRef = useRef(null)
 
   // The scrollable card is one persistent DOM node across every step (only
@@ -95,14 +101,41 @@ export default function FindSkillModal({ onClose, onCreated, experienceId }) {
       setError(t('modals.findSkill.chooseTrackingReason'))
       return
     }
+    const newName = selected.name.trim()
+    const choosing = selected.isNew && meaningChoice?.name === newName
+    if (choosing && !chosenMeaning) {
+      setError(t('modals.findSkill.meaning.chooseOne', { name: newName }))
+      return
+    }
     setError(null)
     setSaving(true)
     try {
       let libraryId = selected.id
       if (selected.isNew) {
+        // What the new skill means, stored with it so every AI feature reads
+        // it the same way. Asked only when the name is ambiguous; if AI can't
+        // say, it's worked out on first use instead.
+        let meaning = null
+        if (choosing) {
+          meaning = cleanMeaningInput(chosenMeaning === 'other' ? customMeaning : chosenMeaning)
+        } else {
+          try {
+            const result = await suggestSkillMeaning(newName, language)
+            if (result.ambiguous) {
+              setMeaningChoice({ name: newName, options: result.options })
+              setChosenMeaning('')
+              setCustomMeaning('')
+              setSaving(false)
+              return
+            }
+            meaning = result.meaning
+          } catch (meaningErr) {
+            console.error('Describing the new skill failed:', meaningErr)
+          }
+        }
         const { data: libRow, error: libError } = await supabase
           .from('skill_library')
-          .insert({ name: selected.name.trim(), created_by: user.id, is_private: isPrivate })
+          .insert({ name: newName, created_by: user.id, is_private: isPrivate, description: meaning })
           .select('id')
           .single()
         if (libError) {
@@ -153,7 +186,7 @@ export default function FindSkillModal({ onClose, onCreated, experienceId }) {
       )
 
       try {
-        const suggested = await suggestTags(selected.name, allTags.map((t) => t.name))
+        const suggested = await suggestTags(selected.name, allTags.map((t) => t.name), skill)
         for (const tagName of suggested) {
           await addTagToSkill(user.id, skill.id, tagName)
         }
@@ -352,6 +385,48 @@ export default function FindSkillModal({ onClose, onCreated, experienceId }) {
                     </span>
                   </span>
                 </label>
+              )}
+
+              {selected.isNew && meaningChoice?.name === selected.name.trim() && (
+                <fieldset className="rounded-md border border-hairline bg-paper p-3">
+                  <legend className="px-1 text-sm text-ink">{t('modals.findSkill.meaning.question', { name: meaningChoice.name })}</legend>
+                  <p className="text-xs text-secondary mb-2">{t('modals.findSkill.meaning.why')}</p>
+                  <div className="space-y-1.5">
+                    {meaningChoice.options.map((option) => (
+                      <label key={option} className="flex items-start gap-2 text-sm text-ink">
+                        <input
+                          type="radio"
+                          name="skill-meaning"
+                          value={option}
+                          checked={chosenMeaning === option}
+                          onChange={() => setChosenMeaning(option)}
+                          className="mt-1"
+                        />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                    <label className="flex items-start gap-2 text-sm text-ink">
+                      <input
+                        type="radio"
+                        name="skill-meaning"
+                        value="other"
+                        checked={chosenMeaning === 'other'}
+                        onChange={() => setChosenMeaning('other')}
+                        className="mt-1"
+                      />
+                      <span>{t('modals.findSkill.meaning.other')}</span>
+                    </label>
+                    {chosenMeaning === 'other' && (
+                      <input
+                        aria-label={t('modals.findSkill.meaning.otherLabel', { name: meaningChoice.name })}
+                        maxLength={300}
+                        value={customMeaning}
+                        onChange={(e) => setCustomMeaning(e.target.value)}
+                        className="w-full rounded-md border border-hairline bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-moss"
+                      />
+                    )}
+                  </div>
+                </fieldset>
               )}
 
               <TrackingReasonPicker value={trackingReason} onChange={setTrackingReason} required />

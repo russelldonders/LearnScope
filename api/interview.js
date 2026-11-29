@@ -1,7 +1,7 @@
 import { verifySupabaseUser } from './_lib/auth.js'
 import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
 import { supabaseAdmin } from './_lib/supabaseAdmin.js'
-import { readableLibrarySkillName } from './_lib/skillLibrary.js'
+import { resolveSkillContext, skillMeaningRule, skillSubject } from './_lib/skillMeaning.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
 import {
   loadOwnSkill,
@@ -32,7 +32,9 @@ const PLAN_SCHEMA = {
   additionalProperties: false,
 }
 
-const PROMPT_VERSION = 1
+// 2: plans read the skill with its stored meaning (skillMeaning.js), so
+// older plans written from the bare name aren't reused.
+const PROMPT_VERSION = 2
 
 const KNOWLEDGE_LEVEL_LABELS = {
   1: 'Unfamiliar',
@@ -63,19 +65,16 @@ const TURN_SCHEMA = {
 // The interview plan for a skill at a level (or a calibration plan): the
 // shared cached one for a library skill, otherwise freshly generated.
 // Returns { diagnosticContentId, content } or { quotaExceeded: true }.
-async function getPlan({ user, accessToken, skillName, librarySkillId, level, calibrate }) {
-  skillName = String(skillName ?? '').slice(0, MAX_SKILL_NAME_LENGTH)
+async function getPlan({ user, accessToken, skill, level, calibrate }) {
+  const admin = supabaseAdmin()
 
   // Shared plans are keyed by library skill, so generate them from that
-  // entry's own name; a library id the caller can't see just means no
-  // shared caching (see api/_lib/skillLibrary.js).
-  if (librarySkillId) {
-    const libraryName = await readableLibrarySkillName(accessToken, librarySkillId)
-    if (libraryName) skillName = libraryName
-    else librarySkillId = null
-  }
-
-  const admin = supabaseAdmin()
+  // entry's own name and meaning; a library id the caller can't see just
+  // means no shared caching (see api/_lib/skillLibrary.js).
+  const context = await resolveSkillContext({ accessToken, admin, userId: user.id, skill })
+  const skillName = (context.name || String(skill.name ?? '')).slice(0, MAX_SKILL_NAME_LENGTH)
+  const librarySkillId = context.librarySkillId
+  const meaning = context.meaning
 
   // Calibration plans span all 5 levels rather than being pitched at one, so
   // they don't fit skill_diagnostic_content's per-level identity (level is
@@ -97,20 +96,20 @@ async function getPlan({ user, accessToken, skillName, librarySkillId, level, ca
 
   const levelLabel = KNOWLEDGE_LEVEL_LABELS[level]
   const prompt = calibrate
-    ? `You are preparing a short conversational interview to find out, from scratch, what level someone's theoretical knowledge of "${skillName.trim()}" genuinely reaches on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding. Nothing is known about their level yet -- they haven't self-assessed or been checked before -- so this must be able to distinguish anywhere across the full range, not just confirm one assumed level.
+    ? `You are preparing a short conversational interview to find out, from scratch, what level someone's theoretical knowledge of ${skillSubject(skillName.trim(), meaning)} genuinely reaches on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding. Nothing is known about their level yet -- they haven't self-assessed or been checked before -- so this must be able to distinguish anywhere across the full range, not just confirm one assumed level.
 
 Produce:
 - openingQuestion: a single warm, conversational opening question (1-2 sentences) that gets them talking about their understanding of this skill, pitched broadly enough to work whether they turn out to be a complete beginner or deeply experienced.
 - topics: 4-6 short topic/concept labels, ordered roughly from foundational to advanced, that together help place someone anywhere on the 1-5 scale.
-- rubric: 2-4 sentences describing what distinguishes each rough band (beginner/intermediate/advanced) of answer, for an interviewer to judge against.`
-    : `You are preparing a short conversational interview to verify whether someone's theoretical knowledge of "${skillName.trim()}" genuinely reaches the "${levelLabel}" level (level ${level} of 5 on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).
+- rubric: 2-4 sentences describing what distinguishes each rough band (beginner/intermediate/advanced) of answer, for an interviewer to judge against.${skillMeaningRule(skillName.trim(), meaning)}`
+    : `You are preparing a short conversational interview to verify whether someone's theoretical knowledge of ${skillSubject(skillName.trim(), meaning)} genuinely reaches the "${levelLabel}" level (level ${level} of 5 on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).
 
 Produce:
 - openingQuestion: a single warm, conversational opening question (1-2 sentences) that gets them talking about their understanding of this skill.
 - topics: 4-6 short topic/concept labels this interview should probe to distinguish someone genuinely at level ${level} from someone below it.
 - rubric: 2-4 sentences describing what a genuine level-${level} answer sounds like versus a weaker one, for an interviewer to judge against.
 
-Pitch everything specifically at level ${level} ("${levelLabel}") -- not easier, not harder.`
+Pitch everything specifically at level ${level} ("${levelLabel}") -- not easier, not harder.${skillMeaningRule(skillName.trim(), meaning)}`
 
   if (!(await consumeQuota(user.id, 'ai'))) return { quotaExceeded: true }
 
@@ -142,6 +141,8 @@ Pitch everything specifically at level ${level} ("${levelLabel}") -- not easier,
     openingQuestion: plan.openingQuestion,
     topics: (plan.topics ?? []).slice(0, 8).map((t) => String(t).slice(0, 200)),
     rubric: String(plan.rubric ?? '').slice(0, 1000),
+    // Kept with the plan so every turn reads the skill the same way.
+    meaning,
   }
 
   if (!librarySkillId || calibrate) return { diagnosticContentId: null, content }
@@ -183,8 +184,8 @@ Pitch everything specifically at level ${level} ("${levelLabel}") -- not easier,
 function buildSystemPrompt({ skillName, level, calibrate, plan, mustConclude }) {
   const levelLabel = KNOWLEDGE_LEVEL_LABELS[level]
   const intro = calibrate
-    ? `You are conducting a short spoken-style interview to find out, from scratch, what level a learner's theoretical knowledge of "${skillName.trim()}" genuinely reaches on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding. Nothing is known about their level yet, so start with an accessible question and let their answers tell you how far to push -- move to harder ground quickly if they're clearly beyond the basics, or stay foundational if they're not.`
-    : `You are conducting a short spoken-style interview to verify whether a learner's theoretical knowledge of "${skillName.trim()}" genuinely reaches the "${levelLabel}" level (level ${level} of 5: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).`
+    ? `You are conducting a short spoken-style interview to find out, from scratch, what level a learner's theoretical knowledge of ${skillSubject(skillName.trim(), plan.meaning)} genuinely reaches on this scale: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding. Nothing is known about their level yet, so start with an accessible question and let their answers tell you how far to push -- move to harder ground quickly if they're clearly beyond the basics, or stay foundational if they're not.`
+    : `You are conducting a short spoken-style interview to verify whether a learner's theoretical knowledge of ${skillSubject(skillName.trim(), plan.meaning)} genuinely reaches the "${levelLabel}" level (level ${level} of 5: 1 Unfamiliar, 2 Aware, 3 Familiar, 4 Knowledgeable, 5 Deep understanding).`
   const conclusion = calibrate
     ? `Once you have enough evidence to place them confidently, conclude the interview: set done to true, give a confirmedLevel 1-5 reflecting what they actually demonstrated, and a 2-4 sentence reasoning explaining your judgement. Base it entirely on what they showed, not what they claimed -- there's no ceiling and no floor to protect, just your honest read of where they land.`
     : `Once you have enough evidence (this doesn't need to cover every topic), conclude the interview: set done to true, give a confirmedLevel 1-${level} reflecting what they actually demonstrated -- not what they claimed -- and a 2-4 sentence reasoning explaining your judgement. The confirmed level can never exceed ${level}: this interview only checks whether they meet the level they were pitched at, the same standard a passing quiz score would confirm -- it doesn't promote them beyond it even if they seem to know more. Don't inflate the level out of politeness either; if their answers don't support level ${level}, confirm a lower one instead.`
@@ -275,8 +276,7 @@ async function handleStart(req, res, user, accessToken) {
       planResult = await getPlan({
         user,
         accessToken,
-        skillName: skill.name,
-        librarySkillId: skill.library_skill_id,
+        skill,
         level: calibrate ? null : level,
         calibrate,
       })
