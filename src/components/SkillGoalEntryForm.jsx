@@ -56,21 +56,29 @@ function initialFields(goal, row, statements, prefillFrom = null) {
 // For a goal done in sets, a new entry's value is Set 1, and "+ Add a set"
 // adds more, as in the quick log: each further set comes back in extraSets
 // (an input apiece) for the caller to save as its own entry.
+// prefillFrom is the last session's entries, for "same as last time". For a
+// goal done in sets the first is Set 1 and each later one a further set, so
+// the whole session repeats; any other goal takes the latest of them.
 export default function SkillGoalEntryForm({ goal, row = null, prefillFrom = null, statements, idPrefix, submitLabel, onSubmit, onCancel }) {
   const { t } = useLanguage()
   const today = localDateString()
-  const [fields, setFields] = useState(() => initialFields(goal, row, statements, prefillFrom))
+  const takesSets = !row && goalTakesSets(goal)
+  const prefillRows = prefillFrom?.length ? prefillFrom : null
+  const [fields, setFields] = useState(() => initialFields(goal, row, statements, prefillRows ? prefillRows[takesSets ? 0 : prefillRows.length - 1] : null))
   const [date, setDate] = useState(row ? localDateString(new Date(row.recorded_at)) : today)
   const [showMore, setShowMore] = useState(Boolean(row && fields.note))
   const [evidenceUrl, setEvidenceUrl] = useState('')
   const [evidenceFiles, setEvidenceFiles] = useState([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
-  const [extraSets, setExtraSets] = useState([])
+  const [extraSets, setExtraSets] = useState(() =>
+    takesSets && prefillRows
+      ? prefillRows.slice(1).map((other) => initialFields(goal, other, statements).value).filter(Boolean)
+      : [],
+  )
 
   const set = (key) => (e) => setFields((current) => ({ ...current, [key]: e.target.value }))
   const kind = goal.measure_kind
-  const takesSets = !row && goalTakesSets(goal)
   // Which set this is today, for a goal done in sets ("Set 2 of 3 today").
   const sessions = goal.aggregation === 'total' && !row ? computeGoalProgress(goal, statements).sessions : null
   // Once today's sets are done, a further one is an extra, not "Set 4 of 3".

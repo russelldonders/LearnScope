@@ -93,12 +93,15 @@ export function goalReadings(goal, statements) {
   return readings.sort((a, b) => a.date - b.date)
 }
 
-// The latest entry that holds a value for this goal, for "same as last time".
-// Null when there isn't one, or when the goal only counts activities.
-export function lastGoalEntry(goal, statements) {
-  if (isDerivedKind(goal.measure_kind)) return null
+// Every entry from the last day logged, in order, for "same as last time" on a
+// goal done in sets: that day's sets are the session to repeat. Empty when
+// there isn't one, or when the goal only counts activities.
+export function lastGoalSession(goal, statements) {
+  if (isDerivedKind(goal.measure_kind)) return []
   const readings = goalReadings(goal, statements)
-  return readings.length ? readings[readings.length - 1].row : null
+  if (!readings.length) return []
+  const lastDay = localDateString(readings[readings.length - 1].date)
+  return readings.filter((r) => localDateString(r.date) === lastDay).map((r) => r.row)
 }
 
 function startOfDayFromString(dateString) {

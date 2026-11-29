@@ -17,7 +17,7 @@ import {
   goalStreak,
   isGoalAchieved,
   isLimitGoal,
-  lastGoalEntry,
+  lastGoalSession,
   localDateString,
   previousPeriodResult,
   remainingSetPieces,
@@ -652,7 +652,7 @@ export function SkillGoalTile({
   const [prefill, setPrefill] = useState(false)
   const cardRef = useRef(null)
   const today = localDateString()
-  const lastEntry = lastGoalEntry(goal, statements)
+  const lastSession = lastGoalSession(goal, statements)
   const streak = goalStreak(goal, statements)
   const history = goalMiniHistory(goal, statements)
   const previousResult = previousPeriodResult(goal, statements)
@@ -867,7 +867,7 @@ export function SkillGoalTile({
             key={prefill ? 'prefilled' : 'empty'}
             goal={goal}
             statements={statements}
-            prefillFrom={prefill ? lastEntry : null}
+            prefillFrom={prefill ? lastSession : null}
             idPrefix={`dashboard-goal-${goal.id}`}
             submitLabel={t('skillGoals.save')}
             onSubmit={handleLog}
@@ -885,7 +885,7 @@ export function SkillGoalTile({
           >
             {t('skillGoals.dashboard.logButton')}
           </button>
-          {lastEntry && (
+          {lastSession.length > 0 && (
             <button
               type="button"
               onClick={() => startLogging(true)}

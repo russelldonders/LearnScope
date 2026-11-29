@@ -23,6 +23,7 @@ import {
   goalPeriodBars,
   goalReadings,
   goalStreak,
+  lastGoalSession,
   localDateString,
   nextLogDate,
   parseClock,
@@ -64,6 +65,21 @@ function entry(id, date, value, metric = 'push_ups') {
     statement: { result: { extensions: { [MEASUREMENT_EXTENSION_IRI]: [{ metric, kind, unit, value }] } } },
   }
 }
+
+describe('lastGoalSession', () => {
+  it('gives every entry from the last day logged, in order', () => {
+    const session = lastGoalSession(pushUpGoal, [
+      entry('c', '2026-10-05', 12),
+      entry('old', '2026-10-03', 30),
+      entry('b', '2026-10-05', 15),
+    ])
+    expect(session.map((row) => row.id).sort()).toEqual(['b', 'c'])
+  })
+
+  it('is empty with nothing logged', () => {
+    expect(lastGoalSession(pushUpGoal, [])).toEqual([])
+  })
+})
 
 describe('goalReadings', () => {
   it('reads only the goal metric, oldest first, whatever order they were logged in', () => {
