@@ -279,12 +279,13 @@ describe('goal tiles', () => {
     expect(tile.querySelector('[data-last-period]')).toHaveTextContent(/^Last week · 0 of 100 push-ups · Not completed/)
   })
 
-  it('shows a weekly limit as how much of it is used, with what is left until Sunday', () => {
+  it('ticks a weekly limit down, with what is left until Sunday', () => {
     const goal = { title: 'Takeaways', aggregation: 'total', direction: 'lower', period: 'week', target_value: 4, started_on: localDateString(daysAgo(30)) }
     renderPanel([item(goal, [pushUps('a', 1, new Date())])])
     const tile = screen.getByRole('article', { name: 'Takeaways' })
     expect(within(tile).getByText(/^Limit 4 push-ups$/)).toBeInTheDocument()
-    expect(within(tile).getByRole('progressbar', { name: 'Limit used: This week' })).toHaveAttribute('aria-valuenow', '25')
+    expect(within(tile).getByRole('progressbar', { name: 'Limit left: This week' })).toHaveAttribute('aria-valuenow', '75')
+    expect(within(tile).getByText('75% left')).toBeInTheDocument()
     expect(within(tile).getByText(/^3 push-ups left until Sun /)).toBeInTheDocument()
     // Nothing logged last week kept it within the limit.
     expect(tile.querySelector('[data-last-period]')).toHaveTextContent(/^Last week · 0, limit 4 push-ups · Within limit/)
@@ -296,6 +297,23 @@ describe('goal tiles', () => {
     renderPanel([item(goal, [pushUps('a', 6, new Date())])])
     const tile = screen.getByRole('article', { name: 'Takeaways' })
     expect(within(tile).getByText('2 push-ups over the limit')).toHaveClass('text-red-700')
+  })
+
+  it('shades a limit towards red as it nears it, and warns once most of it is used', () => {
+    const goal = { title: 'Coffee', aggregation: 'total', direction: 'lower', period: 'day', target_value: 5, started_on: localDateString(daysAgo(30)) }
+    renderPanel([item(goal, [pushUps('a', 1, new Date())])])
+    const easy = screen.getByRole('article', { name: 'Coffee' })
+    // A daily limit ticks down too, rather than charting past days.
+    expect(within(easy).getByRole('progressbar', { name: 'Limit left: Today' })).toHaveAttribute('aria-valuenow', '80')
+    expect(easy.querySelector('[data-limit-bar]').style.backgroundColor).toContain('0%')
+    expect(within(easy).getByText('4 push-ups left')).not.toHaveClass('text-red-700')
+    cleanup()
+
+    renderPanel([item(goal, [pushUps('b', 4, new Date())])])
+    const close = screen.getByRole('article', { name: 'Coffee' })
+    expect(within(close).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20')
+    expect(close.querySelector('[data-limit-bar]').style.backgroundColor).toContain('60%')
+    expect(within(close).getByText('1 push-ups left')).toHaveClass('text-red-700')
   })
 
   it('shows any other goal its recent entries as a line with a dot on each, latest on the right', () => {

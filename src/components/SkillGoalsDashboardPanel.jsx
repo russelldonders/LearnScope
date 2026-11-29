@@ -509,6 +509,16 @@ function BuildUpProgress({ goal, progress }) {
   )
 }
 
+// How much of a limit used before its text turns red as a warning.
+const LIMIT_NEAR_PERCENT = 80
+
+// A limit's bar shades from moss towards red as it's used: all moss up to
+// half, then more red with every step closer, fully red at the limit.
+function limitColor(usedPercent) {
+  const red = Math.round(Math.min(100, Math.max(0, (usedPercent - 50) * 2)))
+  return `color-mix(in srgb, var(--color-red-700) ${red}%, var(--color-moss))`
+}
+
 // The last day of the period now under way, for "40 to go by Sun 22 Nov".
 function currentPeriodEnd(period, now = new Date()) {
   if (period === 'week') return weekEnd(startOfWeek(now))
@@ -520,8 +530,9 @@ function currentPeriodEnd(period, now = new Date()) {
 // A repeating total's tile shows only the period under way: one bar filling
 // towards this period's target, with what's left and when the period ends.
 //
-// A limit fills the same bar with how much of it is used, and turns red once
-// it has gone over.
+// A limit ticks down instead: the bar starts full and shrinks as the limit is
+// used, shading from moss to red as it nears the limit, and stays red once it
+// has gone over.
 function CurrentPeriodProgress({ goal, progress }) {
   const { t, language } = useLanguage()
   const locale = displayLocale(language)
@@ -531,33 +542,42 @@ function CurrentPeriodProgress({ goal, progress }) {
   const over = limit && value > target
   const percent = target > 0 ? Math.min(100, (value / target) * 100) : value > 0 ? 100 : 0
   const left = Math.max(0, target - value)
-  const percentText = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
-    .format(percent / 100)
+  const formatPercent = (share) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(share / 100)
+  const percentText = formatPercent(percent)
   const end = currentPeriodEnd(goal.period)
   const endText = goal.period === 'week'
     ? weekEndText(startOfWeek(new Date()), locale)
     : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(end)
   if (limit) {
+    const remaining = 100 - percent
+    const near = !over && percent >= LIMIT_NEAR_PERCENT
     const limitText = over
       ? t('skillGoals.limit.overBy', { value: formatGoalValue(goal, value - target) })
-      : goal.period === 'day'
+      : !goal.period || goal.period === 'day'
         ? t('skillGoals.limit.left', { value: formatGoalValue(goal, left) })
         : t('skillGoals.limit.leftUntil', { value: formatGoalValue(goal, left), date: endText })
+    const periodText = t(goal.period ? `skillGoals.thisPeriod.${goal.period}` : 'skillGoals.totalSoFar')
     return (
       <div data-limit="">
         <div
           role="progressbar"
-          aria-label={t('skillGoals.limit.used', { period: t(`skillGoals.thisPeriod.${goal.period}`) })}
+          aria-label={t('skillGoals.limit.remaining', { period: periodText })}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(percent)}
-          className="h-2.5 rounded-full bg-hairline/60 overflow-hidden"
+          aria-valuenow={Math.round(remaining)}
+          className={`h-2.5 rounded-full overflow-hidden ${over ? 'bg-red-700/70' : 'bg-hairline/60'}`}
         >
-          <div className={`h-full rounded-full ${over ? 'bg-red-700/70' : 'bg-moss'}`} style={{ width: `${percent}%` }} />
+          {!over && (
+            <div
+              data-limit-bar=""
+              className="h-full rounded-full transition-[width,background-color] duration-500"
+              style={{ width: `${remaining}%`, backgroundColor: limitColor(percent) }}
+            />
+          )}
         </div>
         <p className="mt-1.5 flex justify-between gap-2 text-xs text-secondary">
-          <span>{t('skillGoals.limit.percentUsed', { percent: percentText })}</span>
-          <span className={`truncate ${over ? 'text-red-700 font-medium' : ''}`}>{limitText}</span>
+          <span>{over ? t('skillGoals.limit.percentUsed', { percent: percentText }) : t('skillGoals.limit.percentLeft', { percent: formatPercent(remaining) })}</span>
+          <span className={`truncate ${over || near ? 'text-red-700 font-medium' : ''}`}>{limitText}</span>
         </p>
       </div>
     )

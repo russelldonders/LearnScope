@@ -390,13 +390,16 @@ export function isBuildUpGoal(goal, now = new Date()) {
 // way, so its tile charts only that: a goal done in sets across a week shows this
 // week's days ("2 of 4 sessions" and which days they were), any other gets
 // { kind: 'currentPeriod' } and the tile fills a bar towards this period's
-// target. How the last period went and the streak are summed up beside it
+// target. A limit, daily or not, is always { kind: 'currentPeriod' }: its bar
+// ticks down to the limit. How the last period went and the streak are summed up beside it
 // (previousPeriodResult, goalStreak) rather than drawn as past bars.
 export function goalMiniHistory(goal, statements, now = new Date()) {
   const target = goal.target_value == null ? null : Number(goal.target_value)
   if (isBuildUpGoal(goal, now)) return { kind: 'progress' }
   const shape = goal.period && goal.period !== 'day' ? goalSessionShape(goal) : null
   if (shape) return { kind: 'periods', period: 'day', target: shape.perSession, bars: sessionDayBars(goal, statements, shape, now) }
+  // A limit ticks down through the period under way, a day's included.
+  if (isLimitGoal(goal) && target != null) return { kind: 'currentPeriod' }
   if (goal.aggregation === 'total' && goal.period && goal.period !== 'day' && target != null) return { kind: 'currentPeriod' }
   if (goal.aggregation === 'total' && goal.period) {
     return { kind: 'periods', target, bars: allPeriodBars(goal, statements, now).slice(-MINI_HISTORY_LENGTH) }
