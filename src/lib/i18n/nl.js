@@ -2659,6 +2659,18 @@ export default {
       higher: 'Een doel om te halen',
       lower: 'Een limiet om binnen te blijven',
     },
+    nextStep: {
+      button: 'Volgende stap voorstellen',
+      heading: 'Je volgende stap',
+      loading: 'Je niveaus, doelen en activiteiten worden bekeken…',
+      goalsHeading: 'Doelen om te stellen',
+      activitiesHeading: 'Om te proberen',
+      useGoal: 'Dit doel stellen',
+      logActivity: 'Vastleggen als het gedaan is',
+      again: 'Opnieuw voorstellen',
+      close: 'Sluiten',
+      aiNote: 'Voorgesteld door AI op basis van je niveaus, doelen en activiteiten. Er wordt niets opgeslagen tot je kiest.',
+    },
     limit: {
       within: 'Binnen limiet',
       over: 'Boven limiet',

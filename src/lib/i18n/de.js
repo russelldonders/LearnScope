@@ -2661,6 +2661,18 @@ export default {
       higher: 'Ein Ziel, das du erreichen willst',
       lower: 'Ein Limit, unter dem du bleiben willst',
     },
+    nextStep: {
+      button: 'Nächsten Schritt vorschlagen',
+      heading: 'Dein nächster Schritt',
+      loading: 'Deine Stufen, Ziele und Aktivitäten werden angesehen…',
+      goalsHeading: 'Ziele zum Setzen',
+      activitiesHeading: 'Zum Ausprobieren',
+      useGoal: 'Dieses Ziel setzen',
+      logActivity: 'Erfassen, wenn erledigt',
+      again: 'Neu vorschlagen',
+      close: 'Schließen',
+      aiNote: 'Von KI vorgeschlagen, anhand deiner Stufen, Ziele und Aktivitäten. Gespeichert wird nur, was du auswählst.',
+    },
     limit: {
       within: 'Im Limit',
       over: 'Über dem Limit',

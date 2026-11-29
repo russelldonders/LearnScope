@@ -2,6 +2,7 @@ import { verifySupabaseUser } from './_lib/auth.js'
 import { consumeQuota, sendQuotaExceeded } from './_lib/quota.js'
 import { buildGoalDraftRequest, normalizeGoalDraft } from './_lib/skillGoalDraft.js'
 import { buildActivityDraftRequest, normalizeActivityDraft } from './_lib/activityDraft.js'
+import { buildNextStepRequest, normalizeNextStep } from './_lib/nextStepSuggestions.js'
 import { createTrackedMessage } from './_lib/trackedAnthropic.js'
 import {
   buildRoleProfileSkillSuggestionRequest,
@@ -149,6 +150,8 @@ export default async function handler(req, res) {
     ? buildGoalDraftRequest(body)
     : body.operation === 'log-activity'
     ? buildActivityDraftRequest(body)
+    : body.operation === 'next-step'
+    ? buildNextStepRequest(body)
     : body.operation === 'experience-skills'
       ? buildExperienceRecommendationRequest(body)
       : body.operation === 'activity-skills'
@@ -160,6 +163,8 @@ export default async function handler(req, res) {
     ? 'goal_drafting'
     : body.operation === 'log-activity'
       ? 'activity_drafting'
+      : body.operation === 'next-step'
+      ? 'next_step_suggestions'
       : body.operation === 'experience-skills'
         ? 'experience_skill_recommendations'
         : body.operation === 'activity-skills'
@@ -207,6 +212,12 @@ export default async function handler(req, res) {
     if (body.operation === 'log-activity') {
       const draft = normalizeActivityDraft(data, request.context)
       if (draft) res.status(200).json(draft)
+      else res.status(422).json({ error: request.refusalError })
+      return
+    }
+    if (body.operation === 'next-step') {
+      const suggestions = normalizeNextStep(data, request)
+      if (suggestions) res.status(200).json(suggestions)
       else res.status(422).json({ error: request.refusalError })
       return
     }

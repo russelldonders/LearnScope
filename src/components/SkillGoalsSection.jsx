@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import NextStepSuggestions from './NextStepSuggestions'
 import SkillGoalEntriesModal from './SkillGoalEntriesModal'
 import SkillGoalModal from './SkillGoalModal'
 import { SkillGoalTile } from './SkillGoalsDashboardPanel'
@@ -6,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { formatFullDate } from '../lib/dates'
 import { computeGoalProgress, formatGoalValue, goalDueOn, isLimitGoal } from '../lib/skillGoalProgress'
 import { listSkillGoals } from '../lib/skillGoals'
+import { suggestNextStep } from '../lib/nextStepSuggestions'
 
 // A skill's goals on its page, each as the same tile Home shows. Values are
 // read from the statements the page has already loaded, and saved as ordinary
@@ -13,6 +15,9 @@ import { listSkillGoals } from '../lib/skillGoals'
 // editGoalId opens that goal's edit form once it has loaded, e.g. from the
 // dashboard's "Add a target"; onEditGoalOpened lets the page forget the
 // request so going back or reloading doesn't open it again.
+// "Suggest a next step" asks AI for goals and activities from the skill's
+// levels (practicalLevel, knowledgeLevel, target), its goals and activities;
+// a chosen activity goes to onLogActivity, which opens the quick log with it.
 export default function SkillGoalsSection({
   skill,
   user,
@@ -22,8 +27,12 @@ export default function SkillGoalsSection({
   onSetLevelTarget,
   editGoalId = null,
   onEditGoalOpened,
+  practicalLevel = null,
+  knowledgeLevel = null,
+  target = null,
+  onLogActivity = null,
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [goals, setGoals] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -32,6 +41,8 @@ export default function SkillGoalsSection({
   const [entriesGoalId, setEntriesGoalId] = useState(null)
   const [pastOpen, setPastOpen] = useState(false)
   const [openGoalId, setOpenGoalId] = useState(null)
+  const [goalText, setGoalText] = useState('')
+  const [nextStep, setNextStep] = useState(null)
 
   async function load() {
     try {
@@ -57,6 +68,16 @@ export default function SkillGoalsSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the goals arrive for a requested id
   }, [editGoalId, loading])
 
+  async function handleSuggest() {
+    setNextStep({ loading: true, suggestions: null, error: null })
+    try {
+      const suggestions = await suggestNextStep({ skill, practicalLevel, knowledgeLevel, target, goals, statements, language })
+      setNextStep({ loading: false, suggestions, error: null })
+    } catch (err) {
+      setNextStep({ loading: false, suggestions: null, error: err.message })
+    }
+  }
+
   const activeGoals = goals.filter((goal) => goal.status === 'active')
   const pastGoals = goals.filter((goal) => goal.status !== 'active')
   const entriesGoal = goals.find((goal) => goal.id === entriesGoalId) ?? null
@@ -71,14 +92,42 @@ export default function SkillGoalsSection({
             <p className="text-xs text-secondary">{t('skillGoals.eachEntryAdds')}</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="rounded-md bg-moss text-paper text-xs font-medium px-3 py-1.5 hover:opacity-90"
-        >
-          {t('skillGoals.addButton')}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!loading && !loadError && (
+            <button
+              type="button"
+              onClick={handleSuggest}
+              disabled={nextStep?.loading}
+              className="rounded-md border border-hairline text-ink text-xs font-medium px-3 py-1.5 hover:border-moss disabled:opacity-60"
+            >
+              {t('skillGoals.nextStep.button')}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setGoalText('')
+              setAdding(true)
+            }}
+            className="rounded-md bg-moss text-paper text-xs font-medium px-3 py-1.5 hover:opacity-90"
+          >
+            {t('skillGoals.addButton')}
+          </button>
+        </div>
       </div>
+
+      {nextStep && (
+        <NextStepSuggestions
+          {...nextStep}
+          onUseGoal={(text) => {
+            setGoalText(text)
+            setAdding(true)
+          }}
+          onLogActivity={onLogActivity}
+          onRetry={handleSuggest}
+          onClose={() => setNextStep(null)}
+        />
+      )}
 
       {loadError && <p role="alert" className="text-sm text-red-700 mt-3">{loadError}</p>}
       {!loading && !loadError && activeGoals.length === 0 && (
@@ -148,6 +197,7 @@ export default function SkillGoalsSection({
           skill={skill}
           goal={editingGoal}
           goals={goals}
+          initialText={editingGoal ? '' : goalText}
           onSaved={async () => {
             await load()
             setAdding(false)

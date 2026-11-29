@@ -54,6 +54,7 @@ export default function SkillDetailDialogs({
   practicalStatements,
   quickLogGoals,
   quickLogOpen,
+  quickLogText,
   recommendOpen,
   recordActivityOpen,
   refreshAvailableCourses,
@@ -239,6 +240,7 @@ export default function SkillDetailDialogs({
             user={user}
             focusSkill={focusSkill}
             inDialog
+            initialText={quickLogText}
             goalItems={quickLogGoals.map((goal) => ({ goal, progress: computeGoalProgress(goal, statements) }))}
             onLogged={async () => {
               const fresh = await loadHistory()

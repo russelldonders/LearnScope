@@ -41,7 +41,8 @@ const RECENT_ROWS = 60
 // that skill's page, so every activity includes it and the repeat shortcuts
 // are the ones done on it. The activities to check open in a pop-up, unless
 // inDialog: this box is itself already in one (the skill page's quick log).
-export default function QuickActivityLog({ user, goalItems, onLogged, onOpenFullForm, repeatRequest = null, focusSkill = null, inDialog = false }) {
+// initialText starts the box already written in, e.g. from a suggested activity.
+export default function QuickActivityLog({ user, goalItems, onLogged, onOpenFullForm, repeatRequest = null, focusSkill = null, inDialog = false, initialText = '' }) {
   const { t, language } = useLanguage()
   const exampleSeed = useExampleSeed()
   const sectionRef = useRef(null)
@@ -50,7 +51,7 @@ export default function QuickActivityLog({ user, goalItems, onLogged, onOpenFull
   const [recentRows, setRecentRows] = useState([])
   const [listening, setListening] = useState(false)
   const [actorName, setActorName] = useState('')
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [reading, setReading] = useState(false)
   const [question, setQuestion] = useState(null)
   const [cards, setCards] = useState([])

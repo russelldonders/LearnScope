@@ -2640,6 +2640,18 @@ export default {
       higher: '要达到的目标',
       lower: '不超过的上限',
     },
+    nextStep: {
+      button: '建议下一步',
+      heading: '你的下一步',
+      loading: '正在查看你的水平、目标和活动…',
+      goalsHeading: '可设定的目标',
+      activitiesHeading: '可以尝试',
+      useGoal: '设定此目标',
+      logActivity: '完成后记录',
+      again: '重新建议',
+      close: '关闭',
+      aiNote: '由 AI 根据你的水平、目标和活动建议。在你选择之前不会保存任何内容。',
+    },
     limit: {
       within: '未超上限',
       over: '超出上限',

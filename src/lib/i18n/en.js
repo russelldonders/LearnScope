@@ -2658,6 +2658,18 @@ export default {
       higher: 'A target to reach',
       lower: 'A limit to stay within',
     },
+    nextStep: {
+      button: 'Suggest a next step',
+      heading: 'Your next step',
+      loading: 'Looking at your levels, goals and activities…',
+      goalsHeading: 'Goals to set',
+      activitiesHeading: 'Things to try',
+      useGoal: 'Set this goal',
+      logActivity: 'Log it once done',
+      again: 'Suggest again',
+      close: 'Close',
+      aiNote: 'Suggested by AI from your levels, goals and activities. Nothing is saved until you choose.',
+    },
     limit: {
       within: 'Within limit',
       over: 'Over limit',

@@ -142,6 +142,12 @@ export default function SkillDetail({ skillId, embedded = false }) {
   const [openCourse, setOpenCourse] = useState(null)
   const [learningError, setLearningError] = useState(null)
   const [quickLogOpen, setQuickLogOpen] = useState(false)
+  // What the quick log opens already written in (a suggested activity); it
+  // starts empty again once the log is closed.
+  const [quickLogText, setQuickLogText] = useState('')
+  useEffect(() => {
+    if (!quickLogOpen) setQuickLogText('')
+  }, [quickLogOpen])
   const [quickLogGoals, setQuickLogGoals] = useState([])
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -727,6 +733,7 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 currentTarget={currentTarget}
                 decidedValidationRequestsCount={decidedValidationRequestsCount}
                 demonstrateRows={demonstrateRows}
+                displayedKnowledgeLevel={displayedKnowledgeLevel}
                 displayedPracticalLevel={displayedPracticalLevel}
                 handleDemonstrateSkill={handleDemonstrateSkill}
                 handleStartComponent={handleStartComponent}
@@ -745,6 +752,7 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 setExpertValidationOpen={setExpertValidationOpen}
                 setInviteOpen={setInviteOpen}
                 setQuickLogOpen={setQuickLogOpen}
+                setQuickLogText={setQuickLogText}
                 setSelectedActivityEvent={setSelectedActivityEvent}
                 setSelfAssessOpen={setSelfAssessOpen}
                 setSkill={setSkill}
@@ -805,6 +813,7 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 practicalStatements={practicalStatements}
                 quickLogGoals={quickLogGoals}
                 quickLogOpen={quickLogOpen}
+                quickLogText={quickLogText}
                 recommendOpen={recommendOpen}
                 recordActivityOpen={recordActivityOpen}
                 refreshAvailableCourses={refreshAvailableCourses}

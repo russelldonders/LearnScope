@@ -12,6 +12,7 @@ const FEATURE_LABELS = {
   diagnostic_quiz_generation: 'Knowledge checks',
   experience_skill_recommendations: 'Experience skill recommendations',
   goal_drafting: 'Goal drafting',
+  next_step_suggestions: 'Next step suggestions',
   interview_plan: 'Interview preparation',
   interview_turn: 'Interview turns',
   level_guide_generation: 'Level guidance',

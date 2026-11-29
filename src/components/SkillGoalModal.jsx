@@ -136,13 +136,14 @@ function parseTarget(form) {
 // AI picks one of the learner's skills (userId's) or names a new one, shown
 // as a field they can change. A new skill is created only when they save.
 // onSaved then gets the new goal.
-export default function SkillGoalModal({ skill = null, userId = null, goal = null, goals = [], onSaved, onSetLevelTarget, onClose }) {
+// initialText starts a new goal already described, e.g. from a suggestion.
+export default function SkillGoalModal({ skill = null, userId = null, goal = null, goals = [], initialText = '', onSaved, onSetLevelTarget, onClose }) {
   const { t, language } = useLanguage()
   const exampleSeed = useExampleSeed()
   const today = localDateString()
   const isEdit = Boolean(goal)
   const [step, setStep] = useState(isEdit ? 'review' : 'describe')
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [drafting, setDrafting] = useState(false)
   const [response, setResponse] = useState(null)
   const [fromAi, setFromAi] = useState(false)

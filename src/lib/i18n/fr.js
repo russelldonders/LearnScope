@@ -2661,6 +2661,18 @@ export default {
       higher: 'Un objectif à atteindre',
       lower: 'Une limite à ne pas dépasser',
     },
+    nextStep: {
+      button: 'Suggérer une prochaine étape',
+      heading: 'Votre prochaine étape',
+      loading: 'Analyse de vos niveaux, objectifs et activités…',
+      goalsHeading: 'Objectifs à fixer',
+      activitiesHeading: 'À essayer',
+      useGoal: 'Fixer cet objectif',
+      logActivity: 'L’enregistrer une fois fait',
+      again: 'Suggérer à nouveau',
+      close: 'Fermer',
+      aiNote: 'Suggéré par l’IA d’après vos niveaux, objectifs et activités. Rien n’est enregistré tant que vous ne choisissez pas.',
+    },
     limit: {
       within: 'Dans la limite',
       over: 'Au-dessus de la limite',
