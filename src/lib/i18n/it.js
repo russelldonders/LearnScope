@@ -1135,6 +1135,7 @@ export default {
       edit: 'Modifica',
       add: 'Di’ cosa significa questa abilità',
       sharedHint: 'Come viene descritta questa abilità per tutti quelli che la seguono',
+      rewriteLink: 'Riscrivi le descrizioni dei livelli',
       rewriteQuestion: 'Riscrivere le descrizioni dei livelli di questa abilità perché corrispondano?',
       rewrite: 'Riscrivile',
       rewriting: 'Riscrittura…',

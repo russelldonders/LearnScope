@@ -135,6 +135,9 @@ export default function SkillMeaning({ skill, onChange }) {
     )
   }
 
+  // Descriptions written before the skill had its meaning can still read it
+  // another way, so they can be rewritten from it at any time.
+  const hasGuides = isCompleteLevelGuide(skill.knowledge_level_guide) || isCompleteLevelGuide(skill.practical_level_guide)
   return (
     <div className="mt-2 max-w-prose">
       {meaning ? (
@@ -143,6 +146,14 @@ export default function SkillMeaning({ skill, onChange }) {
           <button type="button" onClick={startEditing} className="text-xs font-medium text-moss hover:underline">
             {t('skillDetail.meaning.edit')}
           </button>
+          {hasGuides && !offerRewrite && (
+            <>
+              {' · '}
+              <button type="button" onClick={() => setOfferRewrite(true)} className="text-xs font-medium text-moss hover:underline">
+                {t('skillDetail.meaning.rewriteLink')}
+              </button>
+            </>
+          )}
         </p>
       ) : (
         <button type="button" onClick={startEditing} className="text-xs font-medium text-moss hover:underline">

@@ -118,14 +118,18 @@ export async function libraryMeaning({ admin, entry, userId }) {
 
 // A learner's own skill's meaning: its description, or one written now and
 // stored on their row (only if still empty), which they see on the skill's
-// page and can change.
+// page and can change. Level descriptions already on the row were written
+// without a meaning, from the bare name ("Dutch" as splitting the bill), so
+// they're cleared with it and written again from the meaning the next time
+// they're shown (levelGuide.js). They're only ever AI text on a custom skill,
+// never the learner's own.
 export async function ownSkillMeaning({ admin, skill, userId }) {
   if (!isEmpty(skill.description)) return cleanMeaning(skill.description)
   const generated = await generateSkillMeaning({ name: skill.name, userId })
   if (!generated) return null
   const { error } = await admin
     .from('skills')
-    .update({ description: generated.meaning })
+    .update({ description: generated.meaning, knowledge_level_guide: null, practical_level_guide: null })
     .eq('id', skill.id)
     .eq('user_id', userId)
     .is('description', null)

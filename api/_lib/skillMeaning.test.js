@@ -104,6 +104,14 @@ describe('the one stored meaning', () => {
     expect(await ownSkillMeaning({ admin, skill: rows.skills[0], userId: 'u1' })).toBe('The Dutch language.')
     expect(admin.updates[0].filters).toEqual({ id: 's1', user_id: 'u1' })
   })
+
+  it('clears an own skill’s level descriptions written before it had a meaning, so they’re written again from it', async () => {
+    const rows = { skills: [{ id: 's1', user_id: 'u1', name: 'Dutch', description: null, practical_level_guide: ['You split a bill'] }] }
+    const admin = fakeAdmin(rows)
+    createTrackedMessage.mockResolvedValue(answer({ meaning: 'The Dutch language.', ambiguous: false, options: [] }))
+    await ownSkillMeaning({ admin, skill: rows.skills[0], userId: 'u1' })
+    expect(admin.updates[0].values).toEqual({ description: 'The Dutch language.', knowledge_level_guide: null, practical_level_guide: null })
+  })
 })
 
 describe('resolveSkillContext', () => {

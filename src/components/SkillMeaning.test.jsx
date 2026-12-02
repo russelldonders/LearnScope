@@ -60,4 +60,14 @@ describe('SkillMeaning', () => {
     await waitFor(() => expect(saveSkillMeaning).toHaveBeenCalled())
     expect(screen.queryByRole('button', { name: 'Rewrite them' })).not.toBeInTheDocument()
   })
+
+  it('can rewrite level descriptions written before the skill had its meaning', async () => {
+    const onChange = vi.fn()
+    const skill = { id: 's1', name: 'Dutch', meaning: 'The Dutch language.', meaning_is_shared: false, practical_level_guide: guide }
+    render(<SkillMeaning skill={skill} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Rewrite level descriptions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rewrite them' }))
+    await waitFor(() => expect(rewriteLevelGuides).toHaveBeenCalledWith(skill))
+    expect(onChange).toHaveBeenLastCalledWith({ practical_level_guide: ['1', '2', '3', '4', '5'] })
+  })
 })

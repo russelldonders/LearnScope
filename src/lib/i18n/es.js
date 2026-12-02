@@ -1135,6 +1135,7 @@ export default {
       edit: 'Editar',
       add: 'Di qué significa esta habilidad',
       sharedHint: 'Cómo se describe esta habilidad para todos los que la siguen',
+      rewriteLink: 'Reescribir las descripciones de los niveles',
       rewriteQuestion: '¿Reescribir las descripciones de nivel de esta habilidad para que coincidan?',
       rewrite: 'Reescribirlas',
       rewriting: 'Reescribiendo…',

@@ -1135,6 +1135,7 @@ export default {
       edit: '编辑',
       add: '说明这项技能的含义',
       sharedHint: '所有追踪此技能的人看到的描述',
+      rewriteLink: '重写等级描述',
       rewriteQuestion: '要按这个含义重写此技能的水平描述吗？',
       rewrite: '重写',
       rewriting: '正在重写…',

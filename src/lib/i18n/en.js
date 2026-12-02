@@ -1135,6 +1135,7 @@ export default {
       edit: 'Edit',
       add: 'Say what this skill means',
       sharedHint: 'How this skill is described for everyone tracking it',
+      rewriteLink: 'Rewrite level descriptions',
       rewriteQuestion: 'Rewrite this skill’s level descriptions to match?',
       rewrite: 'Rewrite them',
       rewriting: 'Rewriting…',

@@ -1135,6 +1135,7 @@ export default {
       edit: 'Modifier',
       add: 'Dire ce que signifie cette compétence',
       sharedHint: 'La description de cette compétence pour tous ceux qui la suivent',
+      rewriteLink: 'Réécrire les descriptions des niveaux',
       rewriteQuestion: 'Réécrire les descriptions de niveau de cette compétence pour qu’elles correspondent ?',
       rewrite: 'Les réécrire',
       rewriting: 'Réécriture…',

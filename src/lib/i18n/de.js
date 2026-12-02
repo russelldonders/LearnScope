@@ -1135,6 +1135,7 @@ export default {
       edit: 'Bearbeiten',
       add: 'Sagen, was diese Fähigkeit bedeutet',
       sharedHint: 'So wird diese Fähigkeit für alle beschrieben, die sie verfolgen',
+      rewriteLink: 'Stufenbeschreibungen neu schreiben',
       rewriteQuestion: 'Die Stufenbeschreibungen dieser Fähigkeit passend neu schreiben?',
       rewrite: 'Neu schreiben',
       rewriting: 'Wird neu geschrieben…',

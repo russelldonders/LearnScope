@@ -1135,6 +1135,7 @@ export default {
       edit: 'Bewerken',
       add: 'Zeg wat deze vaardigheid betekent',
       sharedHint: 'Zo wordt deze vaardigheid beschreven voor iedereen die haar volgt',
+      rewriteLink: 'Niveaubeschrijvingen herschrijven',
       rewriteQuestion: 'De niveaubeschrijvingen van deze vaardigheid hierop aanpassen?',
       rewrite: 'Opnieuw schrijven',
       rewriting: 'Opnieuw schrijven…',
