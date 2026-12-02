@@ -2686,6 +2686,10 @@ export default {
       lower: 'A limit to stay within',
     },
     nextStep: {
+      next: 'Next',
+      nextLabel: 'Show another suggestion',
+      close: 'Close',
+      closeLabel: 'Close this suggestion',
       button: 'Suggest a next step',
       heading: 'Your next step',
       loading: 'Looking at your levels, goals and activities…',

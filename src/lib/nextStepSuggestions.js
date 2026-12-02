@@ -49,6 +49,7 @@ export async function suggestNextStep({
   goals,
   statements,
   language,
+  shown = [],
 }) {
   const {
     data: { session },
@@ -89,6 +90,7 @@ export async function suggestNextStep({
         closed_on: goal.closed_on,
       })),
       activities,
+      shown,
     }),
   })
   const body = await res.json().catch(() => ({}))

@@ -2668,6 +2668,10 @@ export default {
       lower: '不超过的上限',
     },
     nextStep: {
+      next: '下一个',
+      nextLabel: '显示另一个建议',
+      close: '关闭',
+      closeLabel: '关闭此建议',
       button: '建议下一步',
       heading: '你的下一步',
       loading: '正在查看你的水平、目标和活动…',

@@ -78,5 +78,32 @@ describe('NextStepSuggestions', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Failed to suggest a next step.')
     expect(screen.getByRole('button', { name: /Suggest again/ })).toBeInTheDocument()
   })
-})
 
+  it('shows the other suggestion on Next, then asks for new ones not yet shown', async () => {
+    listSkillGoals.mockResolvedValue([])
+    renderCard()
+    fireEvent.click(screen.getByRole('button', { name: /Suggest a next step/ }))
+    expect(await screen.findByText('Run a little further')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }))
+    expect(screen.getByText('Try an interval run')).toBeInTheDocument()
+    expect(suggestNextStep).toHaveBeenCalledTimes(1)
+
+    suggestNextStep.mockResolvedValue({
+      goals: [{ text: 'Run on hills', reason: 'Builds strength.' }],
+      activities: [{ title: 'Try a trail run', reason: 'Something new.' }],
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }))
+    expect(await screen.findByText('Run on hills')).toBeInTheDocument()
+    expect(suggestNextStep).toHaveBeenLastCalledWith(expect.objectContaining({ shown: ['Run a little further', 'Try an interval run'] }))
+  })
+
+  it('closes back to the prompt', async () => {
+    listSkillGoals.mockResolvedValue([])
+    renderCard()
+    fireEvent.click(screen.getByRole('button', { name: /Suggest a next step/ }))
+    expect(await screen.findByText('Run a little further')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Close/ }))
+    expect(screen.queryByText('Run a little further')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Suggest a next step/ })).toBeInTheDocument()
+  })
+})

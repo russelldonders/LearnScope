@@ -2687,6 +2687,10 @@ export default {
       lower: 'Een limiet om binnen te blijven',
     },
     nextStep: {
+      next: 'Volgende',
+      nextLabel: 'Toon een andere suggestie',
+      close: 'Sluiten',
+      closeLabel: 'Deze suggestie sluiten',
       button: 'Volgende stap voorstellen',
       heading: 'Je volgende stap',
       loading: 'Je niveaus, doelen en activiteiten worden bekeken…',

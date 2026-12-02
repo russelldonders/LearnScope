@@ -40,6 +40,12 @@ describe('buildNextStepRequest', () => {
     expect(request.activeTitles).toEqual(['Run 3 times a week'])
   })
 
+  it('asks for something different from suggestions already shown', () => {
+    expect(buildNextStepRequest(body, '2026-11-29').prompt).not.toContain('already seen')
+    const request = buildNextStepRequest({ ...body, shown: ['Run on hills', 42, ''] }, '2026-11-29')
+    expect(request.prompt).toContain('clearly different from each of them: "Run on hills".')
+  })
+
   it('names the next level when there is no target', () => {
     const request = buildNextStepRequest({ ...body, skill: { name: 'Running', practicalLevel: 4 } }, '2026-11-29')
     expect(request.prompt).toContain('the next stage is practical level 5 (Expert)')

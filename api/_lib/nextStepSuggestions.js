@@ -9,6 +9,8 @@ import { skillMeaningRule, skillSubject } from './skillMeaning.js'
 
 const MAX_GOALS_IN = 20
 const MAX_ACTIVITIES_IN = 25
+// Suggestions already shown this time ("Next"), so the next ones differ.
+const MAX_SHOWN_IN = 20
 // One of each, short and broad: more, or exact numbers, read as homework
 // rather than a next step.
 const MAX_GOAL_SUGGESTIONS = 1
@@ -102,6 +104,7 @@ export function buildNextStepRequest(body, serverToday = new Date().toISOString(
   const language = LANGUAGE_NAMES[body?.language] ?? 'English'
   const today = resolveToday(body?.today, serverToday)
   const activeTitles = goals.filter((goal) => goal.status === 'active').map((goal) => goal.title)
+  const shown = (Array.isArray(body?.shown) ? body.shown : []).map((text) => clean(text, 200)).filter(Boolean).slice(-MAX_SHOWN_IN)
 
   const target = targetLevel
     ? `Their target: practical level ${targetLevel} (${PRACTICAL_LABELS[targetLevel]})${targetDate ? ` by ${targetDate}` : ''}.`
@@ -125,7 +128,8 @@ ${activities.length ? activities.map((a) => `- ${a.date}: ${a.title}${a.detail ?
 Suggest ONE small next step towards the next level, building on what they have actually been doing. Keep it broad: a direction to head in, not a plan. Use everyday words, no jargon, and no exact numbers, times, distances or dates -- the learner fills in the details themselves.
 - goals: one new goal, at most 6 words (e.g. "Run a little further each week", "Do push-ups more often"). Pitch it as the natural next step from their recent results: a step up from a goal they achieved or are beating, an easier aim for one they keep missing. Never repeat one of their current goals${activeTitles.length ? ` (${activeTitles.map((title) => `"${title}"`).join(', ')})` : ''}. Return an empty list if their current goals already cover the next step.
 - activities: one kind of practice to try this week, at most 5 words (e.g. "Try an interval run").
-- reason: at most 12 words each, on why it helps now, in general terms.
+- reason: at most 12 words each, on why it helps now, in general terms.${shown.length ? `
+They have already seen these suggestions and asked for something else, so suggest something clearly different from each of them: ${shown.map((text) => `"${text}"`).join(', ')}.` : ''}
 
 Keep everything safe, realistic and specific to "${skillName}". If something suggests the learner may be at risk (e.g. extreme dieting, overtraining through injury), make the suggestions gentle and suggest getting proper advice. Write every text in ${language}, in plain words, as "you".${skillMeaningRule(skillName, body.skillMeaning)}`
 

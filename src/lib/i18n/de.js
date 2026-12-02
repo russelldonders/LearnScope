@@ -2689,6 +2689,10 @@ export default {
       lower: 'Ein Limit, unter dem du bleiben willst',
     },
     nextStep: {
+      next: 'Weiter',
+      nextLabel: 'Einen anderen Vorschlag zeigen',
+      close: 'Schließen',
+      closeLabel: 'Diesen Vorschlag schließen',
       button: 'Nächsten Schritt vorschlagen',
       heading: 'Dein nächster Schritt',
       loading: 'Deine Stufen, Ziele und Aktivitäten werden angesehen…',

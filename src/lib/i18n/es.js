@@ -2688,6 +2688,10 @@ export default {
       lower: 'Un límite que no superar',
     },
     nextStep: {
+      next: 'Siguiente',
+      nextLabel: 'Mostrar otra sugerencia',
+      close: 'Cerrar',
+      closeLabel: 'Cerrar esta sugerencia',
       button: 'Sugerir un siguiente paso',
       heading: 'Tu siguiente paso',
       loading: 'Revisando tus niveles, objetivos y actividades…',
