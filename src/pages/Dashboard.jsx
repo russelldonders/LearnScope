@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MoreWaysToProgress } from '../components/SkillsMomentum'
+import { MoreWaysToProgress, NeedsYourAttention } from '../components/SkillsMomentum'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNavVisibility } from '../context/NavVisibilityContext'
@@ -34,8 +34,9 @@ async function countRows(table, userId, narrow = (query) => query) {
   return count ?? 0
 }
 
-// Home: logging what you did and your goals. Where to take each skill next
-// (the focus card, reminders, more ways to progress) is on the Skills page;
+// Home: anything overdue first, then logging what you did and your goals.
+// Where to take each skill next (the focus card, reminders coming up, more
+// ways to progress) is on the Skills page;
 // the CV import prompt is on Experience; courses in progress are on Learning.
 // With no goal due, how many of the rest show before "Show all".
 const NEXT_GOALS_COUNT = 3
@@ -164,6 +165,9 @@ export default function Dashboard() {
 
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-12">
         <h1 className="sr-only">{t('nav.home')}</h1>
+
+        {/* Anything overdue leads the page; nothing shows when nothing is. */}
+        {!loading && counts.skills > 0 && <NeedsYourAttention overdueOnly onLogGoal={setOpenGoalId} />}
 
         {!loading && (
           <SkillGoalsDashboardPanel

@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Nützliche nächste Schritte für deine Fähigkeiten.",
     moreRecentProgress: "Weiteren Fortschritt anzeigen",
     attention: {
+      overdueHeading: 'Überfällig',
+      overdueSubtitle: 'Das Datum ist vorbei, und es steht noch aus.',
       subtitle: "Bald fällig, überfällig oder wartet auf dich.",
       selfAssess: "Deine Selbsteinschätzung ist fällig",
       selfAssessDetail: "Du wolltest daran erinnert werden, diese Fähigkeit neu einzuschätzen. Gib an, auf welchem Niveau du jetzt bist.",

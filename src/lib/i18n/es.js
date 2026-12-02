@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Próximos pasos útiles para tus habilidades.",
     moreRecentProgress: "Mostrar más progreso reciente",
     attention: {
+      overdueHeading: 'Atrasado',
+      overdueSubtitle: 'Ya pasó la fecha y aún está pendiente.',
       subtitle: "Vence pronto, está atrasado o espera tu respuesta.",
       selfAssess: "Te toca autoevaluarte",
       selfAssessDetail: "Pediste un recordatorio para volver a valorar esta habilidad. Indica en qué nivel estás ahora.",

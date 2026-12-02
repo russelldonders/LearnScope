@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Useful next steps across your skills.",
     moreRecentProgress: "Show more recent progress",
     attention: {
+      overdueHeading: 'Overdue',
+      overdueSubtitle: 'Past their date and still to do.',
       subtitle: "Due soon, overdue, or waiting on you.",
       selfAssess: "Your self-assessment check-in is due",
       selfAssessDetail: "You asked to be reminded to re-rate this skill. Say what level you are at now.",

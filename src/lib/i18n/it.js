@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Prossimi passi utili per le tue competenze.",
     moreRecentProgress: "Mostra altri progressi recenti",
     attention: {
+      overdueHeading: 'In ritardo',
+      overdueSubtitle: 'La data è passata ed è ancora da fare.',
       subtitle: "In scadenza, in ritardo o in attesa di te.",
       selfAssess: "È ora della tua autovalutazione",
       selfAssessDetail: "Hai chiesto un promemoria per rivalutare questa competenza. Indica a che livello sei ora.",

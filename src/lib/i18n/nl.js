@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Nuttige volgende stappen voor je vaardigheden.",
     moreRecentProgress: "Meer recente voortgang tonen",
     attention: {
+      overdueHeading: 'Te laat',
+      overdueSubtitle: 'De datum is voorbij en het moet nog gebeuren.',
       subtitle: "Binnenkort, te laat of wacht op jou.",
       selfAssess: "Het is tijd voor je zelfbeoordeling",
       selfAssessDetail: "Je wilde een herinnering om deze vaardigheid opnieuw te beoordelen. Geef aan op welk niveau je nu zit.",

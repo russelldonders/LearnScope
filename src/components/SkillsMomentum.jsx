@@ -774,7 +774,9 @@ function ActionSkillsButton({ label, recs, onActionComplete }) {
 // Nothing shows when there's nothing to do. What can be done on the spot is
 // a button on the tile: self-assessing and changing a target open right
 // here, and logging a goal opens that goal's tile (onLogGoal, on Home).
-export function NeedsYourAttention({ onLogGoal = null }) {
+// overdueOnly: just what's past its date (Home leads with these), leaving
+// out what's only coming up and other people's requests.
+export function NeedsYourAttention({ onLogGoal = null, overdueOnly = false }) {
   const { user } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()
@@ -859,18 +861,20 @@ export function NeedsYourAttention({ onLogGoal = null }) {
           })),
       ].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.date.localeCompare(b.date))
       const reviewItems = reviews.map((task) => ({ ...task, review: true }))
-      setItems([...dueItems, ...reviewItems])
+      setItems(overdueOnly ? dueItems.filter((item) => item.overdue) : [...dueItems, ...reviewItems])
     })
     return () => {
       active = false
     }
-  }, [user.id, t, version])
+  }, [user.id, t, version, overdueOnly])
 
   if (!items || items.length === 0) return null
   return (
     <section aria-labelledby="needs-attention-heading">
-      <h2 id="needs-attention-heading" className="font-display text-xl text-ink mb-2">{t('dashboard.needsAttention')}</h2>
-      <p className="text-sm text-secondary mb-6">{t('dashboard.attention.subtitle')}</p>
+      <h2 id="needs-attention-heading" className="font-display text-xl text-ink mb-2">
+        {t(overdueOnly ? 'dashboard.attention.overdueHeading' : 'dashboard.needsAttention')}
+      </h2>
+      <p className="text-sm text-secondary mb-6">{t(overdueOnly ? 'dashboard.attention.overdueSubtitle' : 'dashboard.attention.subtitle')}</p>
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {items.map((item) => (
           <li key={item.key}>

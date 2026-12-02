@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "Des prochaines étapes utiles pour vos compétences.",
     moreRecentProgress: "Voir plus de progrès récents",
     attention: {
+      overdueHeading: 'En retard',
+      overdueSubtitle: "La date est passée et c'est encore à faire.",
       subtitle: "Bientôt dû, en retard ou en attente de vous.",
       selfAssess: "Votre auto-évaluation est à faire",
       selfAssessDetail: "Vous avez demandé un rappel pour réévaluer cette compétence. Indiquez votre niveau actuel.",

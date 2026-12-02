@@ -171,6 +171,8 @@ export default {
     moreWaysSubtitle: "各项技能接下来可以做的有用步骤。",
     moreRecentProgress: "显示更多近期进展",
     attention: {
+      overdueHeading: '已逾期',
+      overdueSubtitle: '已过期限，仍待完成。',
       subtitle: "即将到期、已逾期或等待你处理。",
       selfAssess: "该做自我评估了",
       selfAssessDetail: "你设置过提醒，要重新评估这项技能。请说明你现在的水平。",
