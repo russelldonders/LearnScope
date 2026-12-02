@@ -2674,8 +2674,9 @@ export default {
       useGoal: '设定此目标',
       logActivity: '完成后记录',
       again: '重新建议',
-      close: '关闭',
-      aiNote: '由 AI 根据你的水平、目标和活动建议。在你选择之前不会保存任何内容。',
+      idleTitle: '不确定下一步做什么？',
+      idleNote: '根据你的水平、目标和活动获取一个建议。',
+      nothing: '这次没有建议。请再试一次。',
     },
     limit: {
       within: '未超上限',

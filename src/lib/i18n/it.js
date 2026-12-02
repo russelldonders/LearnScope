@@ -2695,8 +2695,9 @@ export default {
       useGoal: 'Fissa questo obiettivo',
       logActivity: 'Registrala una volta fatta',
       again: 'Suggerisci di nuovo',
-      close: 'Chiudi',
-      aiNote: 'Suggerito dall’IA in base ai tuoi livelli, obiettivi e attività. Non viene salvato nulla finché non scegli.',
+      idleTitle: 'Non sai cosa fare adesso?',
+      idleNote: 'Ricevi un suggerimento in base ai tuoi livelli, obiettivi e attività.',
+      nothing: 'Nessun suggerimento questa volta. Riprova.',
     },
     limit: {
       within: 'Entro il limite',

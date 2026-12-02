@@ -1,85 +1,104 @@
+import { useState } from 'react'
+import SkillHeaderCard from './SkillHeaderCard'
 import { useLanguage } from '../context/LanguageContext'
+import { listSkillGoals } from '../lib/skillGoals'
+import { suggestNextStep } from '../lib/nextStepSuggestions'
 
-// What AI suggested as the next step on a skill: a goal to set and a thing
-// to try, each with why. Choosing one only
-// starts the usual flow -- a goal opens the goal form with it written in, an
-// activity opens the quick log once it's been done -- so nothing is saved
-// until the learner confirms it there.
-export default function NextStepSuggestions({ suggestions, loading, error, onUseGoal, onLogActivity, onRetry, onClose }) {
-  const { t } = useLanguage()
+// The skill header's card for when there's no recommended next action left:
+// on request, AI suggests ONE next step from the skill's levels, target,
+// goals and activities -- a goal to set while the skill has no current goals,
+// otherwise something to try. Choosing it only starts the usual flow (the
+// goal form with it written in, or the quick log once it's been done), so
+// nothing is saved until the learner confirms it there.
+//   onUseGoal(text, goals): open the goal form; goals are the skill's goals.
+//   onLogActivity(text): open the quick log.
+export default function NextStepSuggestions({ skill, statements, practicalLevel, knowledgeLevel, target, onUseGoal, onLogActivity }) {
+  const { t, language } = useLanguage()
+  const [state, setState] = useState({ status: 'idle' })
+  const k = (key) => t(`skillGoals.nextStep.${key}`)
+
+  async function suggest() {
+    setState({ status: 'loading' })
+    try {
+      const goals = await listSkillGoals(skill.id)
+      const suggestions = await suggestNextStep({ skill, practicalLevel, knowledgeLevel, target, goals, statements, language })
+      setState({ status: 'done', goals, pick: pickOne(suggestions, goals) })
+    } catch (err) {
+      setState({ status: 'error', error: err.message })
+    }
+  }
+
+  const common = { id: 'skill-next-step-suggestion', tone: 'moss', icon: <SparkleIcon /> }
+
+  if (state.status === 'loading') {
+    return (
+      <div role="status" className="h-full">
+        <SkillHeaderCard {...common} label={k('heading')} title={k('loading')} />
+      </div>
+    )
+  }
+
+  if (state.status === 'error' || (state.status === 'done' && !state.pick)) {
+    return (
+      <div role="alert" className="h-full">
+        <SkillHeaderCard
+          {...common}
+          label={k('heading')}
+          title={state.error ?? k('nothing')}
+          action={{ label: k('again'), onClick: suggest }}
+        />
+      </div>
+    )
+  }
+
+  if (state.status === 'done') {
+    const { pick, goals } = state
+    const isGoal = pick.kind === 'goal'
+    return (
+      <SkillHeaderCard
+        {...common}
+        label={isGoal ? k('goalsHeading') : k('activitiesHeading')}
+        title={pick.text}
+        description={pick.reason}
+        action={{
+          label: isGoal ? k('useGoal') : k('logActivity'),
+          onClick: () => (isGoal ? onUseGoal(pick.text, goals) : onLogActivity(pick.text)),
+        }}
+      >
+        <button type="button" onClick={suggest} className="font-mono text-[10px] uppercase tracking-wide text-secondary hover:text-ink underline-offset-2 hover:underline">
+          · {k('again')}
+        </button>
+      </SkillHeaderCard>
+    )
+  }
 
   return (
-    <section
-      aria-labelledby="next-step-heading"
-      aria-busy={loading}
-      className="mt-3 rounded-md border border-moss/40 bg-card p-4"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h3 id="next-step-heading" className="font-display text-base text-ink">{t('skillGoals.nextStep.heading')}</h3>
-        <button type="button" onClick={onClose} className="text-xs text-secondary hover:text-ink">
-          {t('skillGoals.nextStep.close')}
-        </button>
-      </div>
-
-      {loading && <p role="status" className="mt-2 text-sm text-secondary">{t('skillGoals.nextStep.loading')}</p>}
-      {error && !loading && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-
-      {suggestions && !loading && (
-        <>
-          {suggestions.goals.length > 0 && (
-            <SuggestionList
-              heading={t('skillGoals.nextStep.goalsHeading')}
-              items={suggestions.goals.map((goal) => ({ key: goal.text, text: goal.text, reason: goal.reason }))}
-              actionLabel={t('skillGoals.nextStep.useGoal')}
-              onAction={(item) => onUseGoal(item.text)}
-            />
-          )}
-
-          {suggestions.activities.length > 0 && (
-            <SuggestionList
-              heading={t('skillGoals.nextStep.activitiesHeading')}
-              items={suggestions.activities.map((activity) => ({ key: activity.title, text: activity.title, reason: activity.reason }))}
-              actionLabel={t('skillGoals.nextStep.logActivity')}
-              onAction={(item) => onLogActivity(item.text)}
-            />
-          )}
-        </>
-      )}
-
-      {!loading && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-2">
-          <p className="text-xs text-secondary">{t('skillGoals.nextStep.aiNote')}</p>
-          <button type="button" onClick={onRetry} className="text-xs font-medium text-moss hover:underline">
-            {t('skillGoals.nextStep.again')}
-          </button>
-        </div>
-      )}
-    </section>
+    <SkillHeaderCard
+      {...common}
+      label={k('heading')}
+      title={k('idleTitle')}
+      description={k('idleNote')}
+      action={{ label: k('button'), onClick: suggest }}
+    />
   )
 }
 
-function SuggestionList({ heading, items, actionLabel, onAction }) {
+// One thing only: a goal while the skill has no current goals, otherwise an
+// activity -- falling back to whichever came back.
+function pickOne(suggestions, goals) {
+  const goal = suggestions?.goals?.[0]
+  const activity = suggestions?.activities?.[0]
+  const hasActiveGoal = (goals ?? []).some((item) => item.status === 'active')
+  const asGoal = goal && { kind: 'goal', text: goal.text, reason: goal.reason }
+  const asActivity = activity && { kind: 'activity', text: activity.title, reason: activity.reason }
+  return (hasActiveGoal ? asActivity || asGoal : asGoal || asActivity) || null
+}
+
+function SparkleIcon() {
   return (
-    <div className="mt-3">
-      <h4 className="font-mono text-[11px] uppercase tracking-wide text-secondary">{heading}</h4>
-      <ul className="mt-1 divide-y divide-hairline">
-        {items.map((item) => (
-          <li key={item.key} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-ink break-words">{item.text}</p>
-              <p className="text-xs text-secondary break-words">{item.reason}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onAction(item)}
-              aria-label={`${actionLabel}: ${item.text}`}
-              className="shrink-0 self-start rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-ink hover:border-moss"
-            >
-              {actionLabel}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+    </svg>
   )
 }

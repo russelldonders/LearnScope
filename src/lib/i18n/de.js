@@ -2695,8 +2695,9 @@ export default {
       useGoal: 'Dieses Ziel setzen',
       logActivity: 'Erfassen, wenn erledigt',
       again: 'Neu vorschlagen',
-      close: 'Schließen',
-      aiNote: 'Von KI vorgeschlagen, anhand deiner Stufen, Ziele und Aktivitäten. Gespeichert wird nur, was du auswählst.',
+      idleTitle: 'Unsicher, was als Nächstes kommt?',
+      idleNote: 'Hol dir einen Vorschlag anhand deiner Stufen, Ziele und Aktivitäten.',
+      nothing: 'Diesmal kein Vorschlag. Versuch es noch einmal.',
     },
     limit: {
       within: 'Im Limit',

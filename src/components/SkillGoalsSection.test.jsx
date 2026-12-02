@@ -13,8 +13,6 @@ vi.mock('./SkillGoalEntriesModal', () => ({ default: () => null }))
 vi.mock('./SkillGoalModal', () => ({
   default: ({ goal, initialText }) => <div role="dialog" aria-label={`Editing ${goal?.title ?? 'new goal'}`}>{initialText}</div>,
 }))
-const suggestNextStep = vi.fn()
-vi.mock('../lib/nextStepSuggestions', () => ({ suggestNextStep: (...args) => suggestNextStep(...args) }))
 vi.mock('../context/LanguageContext', async () => {
   const { english } = await import('../lib/i18n/translations')
   const t = (key, params) => {
@@ -82,26 +80,5 @@ describe('a goal on the skill page', () => {
     expect(screen.getByRole('button', { name: english.skillGoals.seeEntries.replace('{count}', '0') })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: english.skillGoals.edit }))
     expect(screen.getByRole('dialog', { name: 'Editing Total push-ups per day' })).toBeInTheDocument()
-  })
-})
-
-describe('suggesting a next step', () => {
-  it('sends the skill’s levels, target, goals and activities, then starts a chosen goal or activity', async () => {
-    suggestNextStep.mockResolvedValue({
-      goals: [{ text: '50 push-ups a day', reason: 'A step up.' }],
-      activities: [{ title: 'Try diamond push-ups', reason: 'Variety.' }],
-    })
-    const onLogActivity = vi.fn()
-    const target = { target_level: 3, target_date: null }
-    renderSection({ practicalLevel: 2, knowledgeLevel: 1, target, onLogActivity })
-    fireEvent.click(await screen.findByRole('button', { name: 'Suggest a next step' }))
-    expect(await screen.findByText('A step up.')).toBeInTheDocument()
-    expect(suggestNextStep).toHaveBeenCalledWith(expect.objectContaining({ practicalLevel: 2, knowledgeLevel: 1, target, goals, language: 'en' }))
-
-    fireEvent.click(screen.getByRole('button', { name: 'Log it once done: Try diamond push-ups' }))
-    expect(onLogActivity).toHaveBeenCalledWith('Try diamond push-ups')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Set this goal: 50 push-ups a day' }))
-    expect(screen.getByRole('dialog', { name: 'Editing new goal' })).toHaveTextContent('50 push-ups a day')
   })
 })

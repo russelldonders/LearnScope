@@ -17,7 +17,7 @@ export default function SkillApplicationTab({
   currentTarget,
   decidedValidationRequestsCount,
   demonstrateRows,
-  displayedKnowledgeLevel,
+  goalsVersion,
   displayedPracticalLevel,
   handleDemonstrateSkill,
   handleStartComponent,
@@ -36,7 +36,6 @@ export default function SkillApplicationTab({
   setExpertValidationOpen,
   setInviteOpen,
   setQuickLogOpen,
-  setQuickLogText,
   setSelectedActivityEvent,
   setSelfAssessOpen,
   setSkill,
@@ -175,13 +174,7 @@ export default function SkillApplicationTab({
         statements={statements}
         onActivitiesChanged={loadHistory}
         onSetLevelTarget={() => setTargetOpen(true)}
-        practicalLevel={displayedPracticalLevel}
-        knowledgeLevel={displayedKnowledgeLevel}
-        target={currentTarget}
-        onLogActivity={(text) => {
-          setQuickLogText(text)
-          setQuickLogOpen(true)
-        }}
+        goalsVersion={goalsVersion}
         editGoalId={location.state?.editGoalId}
         onEditGoalOpened={() =>
           navigate(`${location.pathname}${location.search}`, {

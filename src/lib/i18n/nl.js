@@ -2693,8 +2693,9 @@ export default {
       useGoal: 'Dit doel stellen',
       logActivity: 'Vastleggen als het gedaan is',
       again: 'Opnieuw voorstellen',
-      close: 'Sluiten',
-      aiNote: 'Voorgesteld door AI op basis van je niveaus, doelen en activiteiten. Er wordt niets opgeslagen tot je kiest.',
+      idleTitle: 'Weet je niet wat je nu moet doen?',
+      idleNote: 'Krijg één voorstel op basis van je niveaus, doelen en activiteiten.',
+      nothing: 'Deze keer geen voorstel. Probeer het opnieuw.',
     },
     limit: {
       within: 'Binnen limiet',

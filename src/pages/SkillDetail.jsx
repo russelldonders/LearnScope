@@ -8,6 +8,8 @@ import { isSelfAssessmentDue } from '../lib/checkin'
 import AppHeader from '../components/AppHeader'
 import SkillHeaderCard, { CalendarIcon, FlagIcon, TargetIcon } from '../components/SkillHeaderCard'
 import SkillHeaderCarousel from '../components/SkillHeaderCarousel'
+import NextStepSuggestions from '../components/NextStepSuggestions'
+import SkillGoalModal from '../components/SkillGoalModal'
 import BackLink from '../components/BackLink'
 import GrowthRing from '../components/GrowthRing'
 import { listSkillGoals } from '../lib/skillGoals'
@@ -150,6 +152,10 @@ export default function SkillDetail({ skillId, embedded = false }) {
     if (!quickLogOpen) setQuickLogText('')
   }, [quickLogOpen])
   const [quickLogGoals, setQuickLogGoals] = useState([])
+  // A goal the header's suggested next step is starting ({ text, goals }),
+  // and a count that tells the Goals section to load again once one is saved.
+  const [suggestedGoal, setSuggestedGoal] = useState(null)
+  const [goalsVersion, setGoalsVersion] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   useEffect(() => {
@@ -664,6 +670,27 @@ export default function SkillDetail({ skillId, embedded = false }) {
                     </SkillHeaderCard>
                   ),
                 },
+                // Only when there's no recommended next action: one AI
+                // suggestion, on request (goals are the owner's alone).
+                !nextMilestone && skill.user_id === user.id && {
+                  key: 'suggested-next-step',
+                  last: true,
+                  content: (
+                    <NextStepSuggestions
+                      key={`${skill.id}-${goalsVersion}`}
+                      skill={skill}
+                      statements={statements}
+                      practicalLevel={displayedPracticalLevel}
+                      knowledgeLevel={displayedKnowledgeLevel}
+                      target={currentTarget}
+                      onUseGoal={(text, goals) => setSuggestedGoal({ text, goals })}
+                      onLogActivity={(text) => {
+                        setQuickLogText(text)
+                        setQuickLogOpen(true)
+                      }}
+                    />
+                  ),
+                },
               ].filter(Boolean).sort(byTimeRelevance)}
             />
 
@@ -737,8 +764,8 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 currentTarget={currentTarget}
                 decidedValidationRequestsCount={decidedValidationRequestsCount}
                 demonstrateRows={demonstrateRows}
-                displayedKnowledgeLevel={displayedKnowledgeLevel}
                 displayedPracticalLevel={displayedPracticalLevel}
+                goalsVersion={goalsVersion}
                 handleDemonstrateSkill={handleDemonstrateSkill}
                 handleStartComponent={handleStartComponent}
                 handleValidateSkillStage={handleValidateSkillStage}
@@ -756,7 +783,6 @@ export default function SkillDetail({ skillId, embedded = false }) {
                 setExpertValidationOpen={setExpertValidationOpen}
                 setInviteOpen={setInviteOpen}
                 setQuickLogOpen={setQuickLogOpen}
-                setQuickLogText={setQuickLogText}
                 setSelectedActivityEvent={setSelectedActivityEvent}
                 setSelfAssessOpen={setSelfAssessOpen}
                 setSkill={setSkill}
@@ -784,6 +810,23 @@ export default function SkillDetail({ skillId, embedded = false }) {
               />
             )}
             </div>
+
+            {suggestedGoal && (
+              <SkillGoalModal
+                skill={skill}
+                goals={suggestedGoal.goals}
+                initialText={suggestedGoal.text}
+                onSaved={() => {
+                  setSuggestedGoal(null)
+                  setGoalsVersion((version) => version + 1)
+                }}
+                onSetLevelTarget={() => {
+                  setSuggestedGoal(null)
+                  setTargetOpen(true)
+                }}
+                onClose={() => setSuggestedGoal(null)}
+              />
+            )}
 
             <SkillDetailDialogs
                 activitiesListOpen={activitiesListOpen}

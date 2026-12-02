@@ -2692,8 +2692,9 @@ export default {
       useGoal: 'Set this goal',
       logActivity: 'Log it once done',
       again: 'Suggest again',
-      close: 'Close',
-      aiNote: 'Suggested by AI from your levels, goals and activities. Nothing is saved until you choose.',
+      idleTitle: 'Not sure what to do next?',
+      idleNote: 'Get one suggestion from your levels, goals and activities.',
+      nothing: 'No suggestion this time. Try again.',
     },
     limit: {
       within: 'Within limit',
