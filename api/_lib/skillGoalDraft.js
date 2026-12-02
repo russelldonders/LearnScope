@@ -173,7 +173,7 @@ ${skillNames ? `- skill_name: the skill this goal develops. Use one of their ski
 - metric: lowercase letters, digits and underscores only, in English, describing what is measured, such as push_ups or 5km_pace.
 - unit: short and plain, such as "push-ups", "kg" or "km". Use "seconds" for duration. Use "min/km" or "min/mi" for pace. Use "activities" for activities and "minutes" for practice_time.
 - direction: "lower" when a smaller value is better, such as pace or finish time; otherwise "higher".
-- aggregation: "best" when the goal is a single best result (40 push-ups in one set); "total" when values add up (100 push-ups a week, 12 books this year). Totals are direction "higher", except a limit: a total that repeats and should stay at or under a number ("no more than 2 coffees a day", "fewer than 3 takeaways a week", "under 5 hours of screen time a day") is direction "lower" with a period, and target_value is the most allowed. "Fewer than" or "less than" a whole number of things allows one less: "fewer than 3 takeaways a week" is target_value 2.
+- aggregation: "best" when the goal is a single best result (40 push-ups in one set); "total" when values add up (100 push-ups a week, 12 books this year). Totals are direction "higher", except a limit: a total that repeats and should stay at or under a number ("no more than 2 coffees a day", "fewer than 3 takeaways a week", "under 5 hours of screen time a day", "drink less than 14 units a week") is direction "lower", aggregation "total" with a period, and target_value is the most allowed. "Fewer than" or "less than" a whole number of things allows one less: "fewer than 3 takeaways a week" is target_value 2.
 - period: "day", "week", "month" or "year" for a repeating or calendar total; null for a best result or a one-off total. Wording such as "each month", "every week", "per day", "a month" or "monthly" always means a repeating total with that period, for activities too.
 - target_value: the number only, in the goal's unit. Use seconds for duration and seconds per km or mile for pace (5:00 per km is 300). Use minutes for practice_time. Null if they only want to keep track. Never invent a target they did not state.
 - target_date: YYYY-MM-DD if they gave a date or deadline, otherwise null. Never invent one. Work out a relative deadline from today: "in 12 weeks" is today plus 84 days, "by the end of the month" is the last day of this month, "this year" is 31 December.
@@ -225,6 +225,10 @@ function normalizeDraftGoal(goal, today) {
     unit = 'minutes'
     aggregation = 'total'
   }
+  // Something to keep down each day, week, month or year ("drink less than
+  // 14 units a week") is a limit, judged when each period ends, never a
+  // single best result that one low entry would settle for good.
+  if (aggregation === 'best' && direction === 'lower' && period && kind !== 'pace') aggregation = 'total'
   if (aggregation === 'best') period = null
   if (!metric || !unit) return null
 

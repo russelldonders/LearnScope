@@ -90,16 +90,24 @@ const MAX_JUST_ADDED = 3
 // The most recent `limit` activities by when they happened, plus up to three
 // logged by hand in the last two days for an earlier date, so a backdated
 // entry still shows up straight after it's added. Newest first.
+// A day is never cut short: everything from today and yesterday is always
+// shown, and the last day shown is shown whole, so a day's heading ("5
+// activities") never sits over only some of them.
 export function timelineRows(rows, { limit = 8, now = Date.now() } = {}) {
   const byHappened = [...rows].sort((a, b) => new Date(b.recorded_at) - new Date(a.recorded_at))
-  const shown = byHappened.slice(0, limit)
+  const dayOf = (row) => localDateString(new Date(row.recorded_at))
+  const yesterday = localDateString(new Date(now - DAY_MS))
+  let count = Math.min(limit, byHappened.length)
+  while (count < byHappened.length && dayOf(byHappened[count]) >= yesterday) count += 1
+  while (count > 0 && count < byHappened.length && dayOf(byHappened[count]) === dayOf(byHappened[count - 1])) count += 1
+  const shown = byHappened.slice(0, count)
   const extra = byHappened
-    .slice(limit)
+    .slice(count)
     .filter((row) => isJustAdded(row, now))
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
     .slice(0, MAX_JUST_ADDED)
   const extraIds = new Set(extra.map((row) => row.id))
-  return [...shown, ...byHappened.slice(limit).filter((row) => extraIds.has(row.id))]
+  return [...shown, ...byHappened.slice(count).filter((row) => extraIds.has(row.id))]
 }
 
 // The browser's own regional variant when it matches the app's language (so

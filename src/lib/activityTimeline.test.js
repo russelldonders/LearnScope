@@ -29,6 +29,16 @@ describe('timelineRows', () => {
     ]
     expect(timelineRows(rows, { limit: 3, now: NOW }).map((r) => r.id)).toEqual(['a', 'b', 'c', 'old-just-added'])
   })
+
+  it('never cuts a day short', () => {
+    const rows = [row('a', 8), row('b', 6), row('c', 6), row('d', 6), row('e', 5)]
+    expect(timelineRows(rows, { limit: 2, now: NOW }).map((r) => r.id)).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('always shows all of today and yesterday, however many there are', () => {
+    const rows = [row('t1', 8), row('t2', 8), row('t3', 8), row('y1', 7), row('y2', 7), row('old', 4)]
+    expect(timelineRows(rows, { limit: 2, now: NOW }).map((r) => r.id)).toEqual(['t1', 't2', 't3', 'y1', 'y2'])
+  })
 })
 
 describe('isJustAdded', () => {

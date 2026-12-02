@@ -88,6 +88,12 @@ describe('normalizeGoalDraft', () => {
     expect(normalizeGoalDraft({ outcome: 'goal', goal: { ...pushUps, period: 'week' } }, TODAY).goal.period).toBeNull()
   })
 
+  it('makes something to keep down each period a limit, not a best result', () => {
+    const drinks = { ...pushUps, metric: 'alcohol_units', unit: 'units', aggregation: 'best', direction: 'lower', period: 'week', target_value: 14 }
+    expect(normalizeGoalDraft({ outcome: 'goal', goal: drinks }, TODAY).goal)
+      .toMatchObject({ aggregation: 'total', direction: 'lower', period: 'week', target_value: 14 })
+  })
+
   it('never gives a limit sets', () => {
     const goal = normalizeGoalDraft({
       outcome: 'goal',
