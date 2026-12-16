@@ -11,6 +11,7 @@ on:
     tags: ['mobile-check-*', 'mobile-testflight-*']
 permissions:
   contents: read
+  deployments: read
 concurrency:
   group: iphone-staging
   cancel-in-progress: false
@@ -26,6 +27,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Verify signing protection before requesting approval
+        if: startsWith(github.ref, 'refs/tags/mobile-testflight-') || (github.event_name == 'workflow_dispatch' && inputs.upload)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node mobile/staging.mjs github --check
       - run: npm ci
       - run: npm run lint && npm run test:run -- src/mobile src/components/AppHeader.test.jsx src/pages/CourseLearn.test.jsx
       - run: npm run mobile:staging

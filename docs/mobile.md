@@ -27,6 +27,13 @@ Confirm the preview actually uses the staging project and is accessible from the
 
 The script builds mobile-dist, writes capacitor.config.json and ios/App/Mobile.xcconfig and syncs both platforms. These outputs are ignored. Rebuild when changing targets and before opening a native IDE. Keep native source edits under ios and android. Run npm run dev for the web UI. A web browser cannot use the device vault. Use npm run build for the unchanged web target. No server.url is configured. All application JS is bundled. Ordinary page-based tests, course media and assessment forms use shared code. SCORM, xAPI, cmi5 and LTI launches in CourseLearn use a separate browser login. Verify standalone skill packages, downloads, third-party integrations, cross-origin media and export formats separately. The HTTP adapter supports JSON API calls, not binary API responses or multipart API uploads. Supabase Storage stays on the standard client.
 
+## Optional administrative setup from a trusted checkout
+
+Run these commands from a trusted computer with Node 24. The default mode checks the settings without writing. Review the script before granting access. Keep administrator tokens out of the repository, CI, chat and the app.
+
+* With GitHub CLI authenticated as a repository administrator, use `node mobile/staging.mjs github --apply`. This creates ios-staging only if absent, requires russelldonders to approve, disables administrator bypass and restricts deployments to the mobile branch and TestFlight tags. Self-review is permitted for the individual account. Existing environments are checked without changing them. Correct incomplete settings manually, then run `node mobile/staging.mjs github --check`. Verify the bypass checkbox in GitHub if its API omits that field. The upload workflow checks protections before it requests environment secrets.
+* With a Supabase management token provided only through the local SUPABASE_ACCESS_TOKEN environment variable, use `node mobile/staging.mjs supabase --apply`. The script reads the staging Auth redirect list twice to detect concurrent edits, appends the callback if absent and verifies the result. Avoid simultaneous dashboard edits. Clear the token from the shell after use. The dashboard method below avoids creating a management token.
+
 ## Staging auth setup
 
 In the **staging** Supabase Authentication URL settings add the redirect pattern `app.learnscope.staging://auth/callback/**` only. Leave the site URL and existing web redirects alone. Preserve the existing Google provider and its Supabase HTTPS callback. Test dashboard, welcome, profile and reset-password returns, plus pending invitations and enrolment. Complete confirmation and recovery on the initiating device. PKCE verifiers live there. Use a pre-confirmed staging learner for the first smoke test.
@@ -73,7 +80,7 @@ Run npm run lint, npm run test:run -- --maxWorkers=4, npm run test:db:pglite and
 
 Before every beta, verify on a physical iPhone with synthetic accounts.
 
-* Test small and large displays, landscape, notch, keyboard, swipe back, VoiceOver, large text, dark/light themes, slow startup and empty accounts. Check tab scrolling and dialogs.
+* Test small and large displays, landscape, notch, keyboard, swipe back, VoiceOver, large text, dark/light themes, slow startup and empty accounts. Check the More menu, current tab, keyboard dismissal and dialogs.
 * Test Google cancellation, password login, reset, cold and warm redirects, an invalid code, expiry after backgrounding, revoked access and logout followed by relaunch. Confirm no token appears in Web Storage, logs, snapshot or shared URLs.
 * Capture a certificate photo and short workplace video. Try denial, cancellation, HEIC, document selection and files over 10 MB. Check the private skill-evidence object and signed URL expiry. Interrupt Wi-Fi during upload. Inspect saved records before retrying because assessment creation and upload are separate writes.
 * Test self-assessment and manager observations, validators, withdrawn learner consent and unrelated organisation denial. Verify coach, training provider and organisation admin access with distinct memberships. Test restricted routes directly, sharing and revocation, timelines, courses and test scoring. Confirm server-side enforcement using two accounts.
