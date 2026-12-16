@@ -204,7 +204,9 @@ export default function SkillsToLearnStep({ onDone }) {
         <button
           type="button"
           onClick={handleFinish}
-          disabled={saving}
+          // With nothing ticked this did exactly what Skip does; Skip is the way
+          // on without choosing.
+          disabled={saving || selectedIds.size === 0}
           className="rounded-md bg-moss text-paper py-2 px-4 font-medium hover:opacity-90 disabled:opacity-60"
         >
           {saving

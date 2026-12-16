@@ -3038,6 +3038,7 @@ export default {
     submit: 'Neues Passwort speichern',
   },
   onboarding: {
+    stepCounter: 'Schritt {current} von {total}',
     welcome: 'Willkommen bei LearnScope',
     importIntro: 'Lass uns ein paar Startinformationen in dein Profil übernehmen. Wenn du einen Lebenslauf, einen LinkedIn-Export oder ein ähnliches Dokument zur Hand hast, können wir deine Fähigkeiten, Kurse und Erfahrung automatisch auslesen – du prüfst und wählst genau aus, was übernommen wird, bevor etwas gespeichert wird. Oder überspring diesen Schritt und füge alles später selbst hinzu.',
     skipStep: 'Diesen Schritt überspringen →',

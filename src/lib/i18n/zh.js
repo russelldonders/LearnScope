@@ -3017,6 +3017,7 @@ export default {
     submit: '保存新密码',
   },
   onboarding: {
+    stepCounter: '第 {current} 步,共 {total} 步',
     welcome: '欢迎使用 LearnScope',
     importIntro: '我们先在你的个人资料中填入一些初始信息。如果你手头有简历、LinkedIn 导出文件或类似文档，我们可以自动提取你的技能、课程和经历——在保存任何内容之前，你都会先查看并决定要保留哪些。也可以跳过此步，稍后自己添加。',
     skipStep: '跳过此步骤 →',

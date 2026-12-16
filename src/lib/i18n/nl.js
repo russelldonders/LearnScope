@@ -3036,6 +3036,7 @@ export default {
     submit: 'Nieuw wachtwoord opslaan',
   },
   onboarding: {
+    stepCounter: 'Stap {current} van {total}',
     welcome: 'Welkom bij LearnScope',
     importIntro: 'Laten we wat startinformatie in je profiel zetten. Als je een cv, LinkedIn-export of vergelijkbaar document bij de hand hebt, kunnen we je vaardigheden, cursussen en ervaring automatisch overnemen; je bekijkt en kiest precies wat je wilt houden voordat er iets wordt opgeslagen. Of sla dit over en voeg later zelf dingen toe.',
     skipStep: 'Deze stap overslaan →',
