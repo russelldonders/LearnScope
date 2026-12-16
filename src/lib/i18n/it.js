@@ -32,6 +32,9 @@ export default {
     logout: 'Esci',
   },
   auth: {
+    passwordHint: 'Almeno 6 caratteri. Una frase più lunga è più sicura.',
+    showPassword: 'Mostra password',
+    hidePassword: 'Nascondi password',
     email: 'E-mail',
     password: 'Password',
     firstName: 'Nome',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: 'Per iniziare',
+      progress: '{done} di {total} fatti',
+      hide: 'Nascondi questo elenco',
+      done: 'Fatto',
+      addSkillTitle: 'Aggiungi una competenza che hai già',
+      addSkillAction: 'Aggiungi competenza',
+      currentRoleTitle: 'Registra il tuo ruolo attuale',
+      currentRoleAction: 'Aggiungi ruolo',
+      logActivityTitle: 'Registra qualcosa che hai fatto',
+      logActivityAction: 'Registra',
+      logActivityNeedsSkill: 'Aggiungi prima una competenza.',
+      setGoalTitle: 'Fissa un obiettivo con parole tue',
+      setGoalAction: 'Aggiungi obiettivo',
+    },
     heading: 'Continua a far progredire le tue competenze',
     subheading: 'Concentrati su un passo utile, poi osserva come prende forma il resto del tuo apprendimento.',
     emptyState: 'Il tuo profilo è vuoto. Inizia aggiungendo una competenza che già possiedi.',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: 'Correggi le date',
   },
   skillDetail: {
+    headerApplicationLevel: 'Applicazione: {level}',
+    headerKnowledgeLevel: 'Conoscenza: {level}',
     meaning: {
       label: 'Cosa significa «{name}»',
       placeholder: 'es. La lingua olandese: parlare, ascoltare, leggere e scrivere',
@@ -1945,6 +1965,7 @@ export default {
       cancel: 'Annulla',
     },
     selfAssess: {
+      chooseLevelFirst: 'Scegli un livello per salvarlo.',
       whatYouAlreadyKnow: 'Ciò che già sai',
       levelNow: 'Livello attuale',
       confirmed: 'Confermato',
@@ -3034,6 +3055,7 @@ export default {
     submit: 'Salva la nuova password',
   },
   onboarding: {
+    stepCounter: 'Passo {current} di {total}',
     welcome: 'Benvenuto in LearnScope',
     importIntro: 'Aggiungiamo qualche informazione iniziale al tuo profilo. Se hai a portata di mano un CV, un’esportazione di LinkedIn o un documento simile, possiamo estrarre automaticamente competenze, corsi ed esperienza: rivedrai e sceglierai esattamente cosa tenere prima che venga salvato qualcosa. Oppure salta questo passaggio e aggiungi tutto più tardi.',
     skipStep: 'Salta questo passaggio →',

@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
+import { assertIsolatedSupabaseTarget, isolatedSupabaseConfig } from './e2e/helpers/isolatedTarget';
 
 // Playwright starts Vite as a child process. Resolve Vite's environment here
 // so that fresh, isolated test servers receive configured public variables.
@@ -38,15 +39,28 @@ if (hasAuthenticatedLearner && process.env.E2E_ALLOW_PRODUCTION !== 'true') {
   }
 }
 
+// Tests that change learner data each create a learner of their own through
+// the Supabase admin API (see e2e/helpers/isolatedLearner.ts). They run only
+// when a service-role key is configured, and only against a local Supabase or
+// the Staging project. With a remote E2E_BASE_URL the site must use that same
+// Supabase project; without one, the local dev server is pointed at it.
+const isolatedSupabase = isolatedSupabaseConfig();
+if (isolatedSupabase) assertIsolatedSupabaseTarget(isolatedSupabase.url);
+if (isolatedSupabase && !hasAuthenticatedLearner && !process.env.E2E_SUPABASE_ANON_KEY) {
+  throw new Error('E2E_SUPABASE_ANON_KEY is required to point the local dev server at E2E_SUPABASE_URL.');
+}
+
+const publicTestIgnore = [/authenticated\.spec\.ts/, /auth\.setup\.ts/, /isolated\.spec\.ts/];
+
 const projects = [
   {
     name: 'chromium',
-    testIgnore: [/authenticated\.spec\.ts/, /auth\.setup\.ts/],
+    testIgnore: publicTestIgnore,
     use: { ...devices['Desktop Chrome'] },
   },
   {
     name: 'mobile-webkit',
-    testIgnore: [/authenticated\.spec\.ts/, /auth\.setup\.ts/],
+    testIgnore: publicTestIgnore,
     use: { ...devices['iPhone 13'] },
   },
 ];
@@ -65,6 +79,14 @@ if (hasAuthenticatedLearner) {
       use: { ...devices['Desktop Chrome'], storageState: authFile },
     },
   );
+}
+
+if (isolatedSupabase) {
+  projects.push({
+    name: 'isolated-chromium',
+    testMatch: /isolated\.spec\.ts/,
+    use: { ...devices['Desktop Chrome'] },
+  });
 }
 
 /**
@@ -102,8 +124,11 @@ export default defineConfig({
       // Public-route smoke tests do not call Supabase. Local placeholders
       // keep the client constructible when a developer has no project
       // credentials, while real configured values still take precedence.
-      VITE_SUPABASE_URL: viteEnv.VITE_SUPABASE_URL || 'http://127.0.0.1:54321',
-      VITE_SUPABASE_ANON_KEY: viteEnv.VITE_SUPABASE_ANON_KEY || 'playwright-local-anon-key',
+      // Isolated tests need the app on the same Supabase their learners are
+      // created in.
+      VITE_SUPABASE_URL: isolatedSupabase?.url || viteEnv.VITE_SUPABASE_URL || 'http://127.0.0.1:54321',
+      VITE_SUPABASE_ANON_KEY: (isolatedSupabase && process.env.E2E_SUPABASE_ANON_KEY)
+        || viteEnv.VITE_SUPABASE_ANON_KEY || 'playwright-local-anon-key',
     },
     // A different worktree can legitimately have Vite on its default port.
     // Reusing it makes tests exercise the wrong source tree while appearing

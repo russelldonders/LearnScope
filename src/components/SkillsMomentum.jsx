@@ -533,7 +533,9 @@ function UpNextSlider({ recommendations, onActionComplete }) {
       {canScrollLeft && <SliderArrow direction="left" onClick={() => scrollByPage(-1)} />}
       <div
         ref={scrollerRef}
-        className="scrollbar-hide flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
+        // Stacked on a phone, where a sideways row hid all but the first card
+        // behind the screen edge; a scrolling row from sm up.
+        className="scrollbar-hide flex flex-col gap-3 sm:flex-row sm:overflow-x-auto sm:snap-x sm:snap-mandatory sm:pb-2"
       >
         {slides.map((slide) =>
           slide.type === 'skill' ? (
@@ -542,7 +544,7 @@ function UpNextSlider({ recommendations, onActionComplete }) {
               skill={slide.skill}
               item={slide.item}
               onDone={onActionComplete}
-              className="snap-start shrink-0 w-64 bg-card border border-hairline rounded-lg p-4 text-left hover:border-moss transition-colors"
+              className="sm:snap-start sm:shrink-0 sm:w-64 bg-card border border-hairline rounded-lg p-4 text-left hover:border-moss transition-colors"
             >
               <div className="flex items-center gap-3 mb-3">
                 <GrowthRing level={slide.skill.level} size={40} />
@@ -554,7 +556,7 @@ function UpNextSlider({ recommendations, onActionComplete }) {
           ) : (
             <div
               key={`action-${slide.label}`}
-              className="snap-start shrink-0 w-64 bg-card border border-hairline rounded-lg p-4"
+              className="sm:snap-start sm:shrink-0 sm:w-64 bg-card border border-hairline rounded-lg p-4"
             >
               <h3 className="font-display text-base text-ink">{slide.label}</h3>
               <p className="text-xs text-secondary mt-1 mb-3">{slide.description}</p>

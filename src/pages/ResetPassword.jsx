@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import NewPasswordField from '../components/NewPasswordField'
 
 export default function ResetPassword() {
   const { user, loading, updatePassword } = useAuth()
@@ -49,20 +50,11 @@ export default function ResetPassword() {
           <p className="text-sm text-ink">{t('resetPassword.updated')}</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm text-secondary mb-1" htmlFor="password">
-                {t('resetPassword.newPassword')}
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-hairline bg-paper px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-moss"
-              />
-            </div>
+            <NewPasswordField
+              label={t('resetPassword.newPassword')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
             {error && <p className="text-sm text-red-700">{error}</p>}
 

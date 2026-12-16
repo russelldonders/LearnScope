@@ -79,7 +79,7 @@ export default function SkillLearningSection({
           <button
             type="button"
             onClick={onFindCourse}
-            className="rounded-md bg-moss text-paper text-xs font-medium px-3 py-1.5 hover:opacity-90"
+            className="rounded-md border border-hairline bg-card text-ink px-3 py-1.5 text-xs font-medium hover:bg-paper"
           >
             {t('skillDetail.findACourse')}
           </button>
@@ -240,7 +240,7 @@ function Course({ name, detail, to = null, onClick = null, opensDialog = false, 
               onClick={action.onClick}
               disabled={action.disabled}
               className={action.primary
-                ? 'rounded-md bg-moss text-paper text-xs font-medium px-3 py-1 hover:opacity-90 disabled:opacity-60'
+                ? 'rounded-md border border-hairline bg-card text-ink text-xs font-medium px-3 py-1 hover:bg-paper disabled:opacity-60'
                 : 'text-xs font-medium text-moss hover:underline disabled:opacity-60'}
             >
               {action.label}

@@ -28,7 +28,7 @@ function ActionGroup({ title, actions, headerExtra }) {
             onClick={action.onClick}
             disabled={action.disabled}
             title={action.title}
-            className="rounded-md bg-moss text-paper px-3 py-1.5 text-xs font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-md border border-hairline bg-card text-ink px-3 py-1.5 text-xs font-medium hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {action.label}
           </button>
@@ -197,8 +197,8 @@ export function LevelDetail({
         </div>
       )}
 
-      {/* Every action for this level, one look: green like the rest of the page's
-          main buttons. */}
+      {/* Every action for this level, one look: outlined, so the recommended
+          next step above stays the page's one filled button. */}
       <div className="flex flex-wrap gap-2 mt-3">
         {[
           { label: isKnowledge ? t('skillDetail.rateCurrentLevel') : t('skillDetail.selfAssessCurrentLevel'), onClick: onSelfAssess },
@@ -213,7 +213,7 @@ export function LevelDetail({
               key={action.label}
               type="button"
               onClick={action.onClick}
-              className="rounded-md bg-moss text-paper py-1.5 px-3 text-xs font-medium hover:opacity-90"
+              className="rounded-md border border-hairline bg-card text-ink px-3 py-1.5 text-xs font-medium hover:bg-paper"
             >
               {action.label}
             </button>

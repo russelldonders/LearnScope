@@ -32,6 +32,9 @@ export default {
     logout: 'Log out',
   },
   auth: {
+    passwordHint: 'At least 6 characters. A longer phrase is safer.',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     email: 'Email',
     password: 'Password',
     firstName: 'First name',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: 'Getting started',
+      progress: '{done} of {total} done',
+      hide: 'Hide this list',
+      done: 'Done',
+      addSkillTitle: 'Add a skill you already have',
+      addSkillAction: 'Add a skill',
+      currentRoleTitle: 'Record your current role',
+      currentRoleAction: 'Add your role',
+      logActivityTitle: 'Log something you did',
+      logActivityAction: 'Log it',
+      logActivityNeedsSkill: 'Add a skill first.',
+      setGoalTitle: 'Set a goal in your own words',
+      setGoalAction: 'Add a goal',
+    },
     heading: 'Keep your skills moving',
     subheading: 'Focus on one useful step, then see how the rest of your learning is taking shape.',
     emptyState: 'Your profile is empty. Start by adding a skill you already have.',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: 'Correct the dates',
   },
   skillDetail: {
+    headerApplicationLevel: 'Application: {level}',
+    headerKnowledgeLevel: 'Knowledge: {level}',
     meaning: {
       label: 'What "{name}" means',
       placeholder: 'e.g. The Dutch language: speaking, listening, reading and writing',
@@ -1943,6 +1963,7 @@ export default {
       cancel: 'Cancel',
     },
     selfAssess: {
+      chooseLevelFirst: 'Choose a level to save it.',
       whatYouAlreadyKnow: 'What you already know',
       levelNow: 'Level now',
       confirmed: 'Confirmed',
@@ -3031,6 +3052,7 @@ export default {
     submit: 'Save new password',
   },
   onboarding: {
+    stepCounter: 'Step {current} of {total}',
     welcome: 'Welcome to LearnScope',
     importIntro: "Let's get some starting information into your profile. If you have a CV, LinkedIn export, or similar document handy, we can pull out your skills, courses and experience automatically — you'll review and choose exactly what to keep before anything is saved. Or skip this and add things yourself later.",
     skipStep: 'Skip this step →',

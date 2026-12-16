@@ -32,6 +32,9 @@ export default {
     logout: 'Abmelden',
   },
   auth: {
+    passwordHint: 'Mindestens 6 Zeichen. Eine längere Phrase ist sicherer.',
+    showPassword: 'Passwort anzeigen',
+    hidePassword: 'Passwort ausblenden',
     email: 'E-Mail',
     password: 'Passwort',
     firstName: 'Vorname',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: 'Erste Schritte',
+      progress: '{done} von {total} erledigt',
+      hide: 'Liste ausblenden',
+      done: 'Erledigt',
+      addSkillTitle: 'Fügen Sie eine Fähigkeit hinzu, die Sie schon haben',
+      addSkillAction: 'Fähigkeit hinzufügen',
+      currentRoleTitle: 'Erfassen Sie Ihre aktuelle Rolle',
+      currentRoleAction: 'Rolle hinzufügen',
+      logActivityTitle: 'Halten Sie etwas fest, das Sie getan haben',
+      logActivityAction: 'Festhalten',
+      logActivityNeedsSkill: 'Fügen Sie zuerst eine Fähigkeit hinzu.',
+      setGoalTitle: 'Setzen Sie sich ein Ziel in eigenen Worten',
+      setGoalAction: 'Ziel hinzufügen',
+    },
     heading: 'Bring deine Fähigkeiten weiter voran',
     subheading: 'Konzentriere dich auf einen nützlichen Schritt und sieh dann, wie der Rest deines Lernens Gestalt annimmt.',
     emptyState: 'Dein Profil ist leer. Beginne, indem du eine Fähigkeit hinzufügst, die du bereits hast.',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: 'Daten korrigieren',
   },
   skillDetail: {
+    headerApplicationLevel: 'Anwendung: {level}',
+    headerKnowledgeLevel: 'Wissen: {level}',
     meaning: {
       label: 'Was „{name}“ bedeutet',
       placeholder: 'z. B. Die niederländische Sprache: sprechen, hören, lesen und schreiben',
@@ -1945,6 +1965,7 @@ export default {
       cancel: 'Abbrechen',
     },
     selfAssess: {
+      chooseLevelFirst: 'Wählen Sie eine Stufe, um sie zu speichern.',
       whatYouAlreadyKnow: 'Was du bereits weißt',
       levelNow: 'Aktuelles Niveau',
       confirmed: 'Bestätigt',
@@ -3034,6 +3055,7 @@ export default {
     submit: 'Neues Passwort speichern',
   },
   onboarding: {
+    stepCounter: 'Schritt {current} von {total}',
     welcome: 'Willkommen bei LearnScope',
     importIntro: 'Lass uns ein paar Startinformationen in dein Profil übernehmen. Wenn du einen Lebenslauf, einen LinkedIn-Export oder ein ähnliches Dokument zur Hand hast, können wir deine Fähigkeiten, Kurse und Erfahrung automatisch auslesen – du prüfst und wählst genau aus, was übernommen wird, bevor etwas gespeichert wird. Oder überspring diesen Schritt und füge alles später selbst hinzu.',
     skipStep: 'Diesen Schritt überspringen →',

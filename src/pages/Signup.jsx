@@ -6,6 +6,7 @@ import { getPendingEnrolCourseId, clearPendingEnrolCourseId, resumePendingEnrolm
 import { getOrganisationBranding, orgBrandStyle } from '../lib/orgBranding'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useLanguage } from '../context/LanguageContext'
+import NewPasswordField from '../components/NewPasswordField'
 
 export default function Signup() {
   const { signUp, signInWithGoogle, user, loading } = useAuth()
@@ -174,20 +175,11 @@ export default function Signup() {
                 className="w-full rounded-md border border-hairline bg-paper px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-moss"
               />
             </div>
-            <div>
-              <label className="block text-sm text-secondary mb-1" htmlFor="password">
-                {t('auth.password')}
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-hairline bg-paper px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-moss"
-              />
-            </div>
+            <NewPasswordField
+              label={t('auth.password')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 

@@ -32,6 +32,9 @@ export default {
     logout: '退出登录',
   },
   auth: {
+    passwordHint: '至少 6 个字符。较长的短语更安全。',
+    showPassword: '显示密码',
+    hidePassword: '隐藏密码',
     email: '电子邮箱',
     password: '密码',
     firstName: '名',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: '入门',
+      progress: '已完成 {done}/{total}',
+      hide: '隐藏此列表',
+      done: '已完成',
+      addSkillTitle: '添加一项你已具备的技能',
+      addSkillAction: '添加技能',
+      currentRoleTitle: '记录你当前的职位',
+      currentRoleAction: '添加职位',
+      logActivityTitle: '记录你做过的一件事',
+      logActivityAction: '记录',
+      logActivityNeedsSkill: '请先添加一项技能。',
+      setGoalTitle: '用你自己的话设定一个目标',
+      setGoalAction: '添加目标',
+    },
     heading: '持续提升你的技能',
     subheading: '专注于一个有用的步骤，然后看看你其余的学习是如何逐步成形的。',
     emptyState: '你的档案还是空的。先添加一项你已经具备的技能吧。',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: '更正日期',
   },
   skillDetail: {
+    headerApplicationLevel: '应用:{level}',
+    headerKnowledgeLevel: '知识:{level}',
     meaning: {
       label: '“{name}”的含义',
       placeholder: '例如：荷兰语：说、听、读、写',
@@ -1933,6 +1953,7 @@ export default {
       cancel: '取消',
     },
     selfAssess: {
+      chooseLevelFirst: '请选择一个级别后再保存。',
       whatYouAlreadyKnow: '你已经了解的内容',
       levelNow: '当前水平',
       confirmed: '已确认',
@@ -3013,6 +3034,7 @@ export default {
     submit: '保存新密码',
   },
   onboarding: {
+    stepCounter: '第 {current} 步,共 {total} 步',
     welcome: '欢迎使用 LearnScope',
     importIntro: '我们先在你的个人资料中填入一些初始信息。如果你手头有简历、LinkedIn 导出文件或类似文档，我们可以自动提取你的技能、课程和经历——在保存任何内容之前，你都会先查看并决定要保留哪些。也可以跳过此步，稍后自己添加。',
     skipStep: '跳过此步骤 →',

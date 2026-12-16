@@ -177,7 +177,7 @@ describe('SkillDetail', () => {
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Negotiation', level: 1 })).toBeInTheDocument()
     const header = screen.getByRole('heading', { name: 'Negotiation', level: 1 }).closest('div').parentElement
-    await waitFor(() => expect(within(header).getByText('Capable')).toBeInTheDocument())
+    await waitFor(() => expect(within(header).getByText(/Application: Capable/)).toBeInTheDocument())
   })
 
   it('shows an evaluated practical level over a newer self-assessment', async () => {
@@ -185,7 +185,7 @@ describe('SkillDetail', () => {
     renderPage()
     await screen.findByRole('heading', { name: 'Negotiation', level: 1 })
     const header = screen.getByRole('heading', { name: 'Negotiation', level: 1 }).closest('div').parentElement
-    expect(within(header).getByText('Skilled')).toBeInTheDocument()
+    expect(within(header).getByText(/Application: Skilled/)).toBeInTheDocument()
   })
 
   it('shows a newer knowledge self-assessment alongside the level last confirmed', async () => {

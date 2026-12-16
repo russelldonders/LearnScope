@@ -32,6 +32,9 @@ export default {
     logout: 'Se déconnecter',
   },
   auth: {
+    passwordHint: 'Au moins 6 caractères. Une phrase plus longue est plus sûre.',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     email: 'E-mail',
     password: 'Mot de passe',
     firstName: 'Prénom',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: 'Pour commencer',
+      progress: '{done} sur {total} terminés',
+      hide: 'Masquer cette liste',
+      done: 'Terminé',
+      addSkillTitle: 'Ajoutez une compétence que vous avez déjà',
+      addSkillAction: 'Ajouter une compétence',
+      currentRoleTitle: 'Indiquez votre poste actuel',
+      currentRoleAction: 'Ajouter le poste',
+      logActivityTitle: 'Notez quelque chose que vous avez fait',
+      logActivityAction: 'Noter',
+      logActivityNeedsSkill: 'Ajoutez d’abord une compétence.',
+      setGoalTitle: 'Fixez-vous un objectif avec vos mots',
+      setGoalAction: 'Ajouter un objectif',
+    },
     heading: 'Continuez à faire progresser vos compétences',
     subheading: 'Concentrez-vous sur une étape utile, puis observez comment le reste de votre apprentissage prend forme.',
     emptyState: 'Votre profil est vide. Commencez par ajouter une compétence que vous possédez déjà.',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: 'Corriger les dates',
   },
   skillDetail: {
+    headerApplicationLevel: 'Application : {level}',
+    headerKnowledgeLevel: 'Connaissance : {level}',
     meaning: {
       label: 'Ce que signifie « {name} »',
       placeholder: 'p. ex. La langue néerlandaise : parler, écouter, lire et écrire',
@@ -1945,6 +1965,7 @@ export default {
       cancel: 'Annuler',
     },
     selfAssess: {
+      chooseLevelFirst: 'Choisissez un niveau pour l’enregistrer.',
       whatYouAlreadyKnow: 'Ce que vous savez déjà',
       levelNow: 'Niveau actuel',
       confirmed: 'Confirmé',
@@ -3034,6 +3055,7 @@ export default {
     submit: 'Enregistrer le nouveau mot de passe',
   },
   onboarding: {
+    stepCounter: 'Étape {current} sur {total}',
     welcome: 'Bienvenue sur LearnScope',
     importIntro: "Ajoutons quelques informations de départ à votre profil. Si vous avez sous la main un CV, un export LinkedIn ou un document similaire, nous pouvons en extraire automatiquement vos compétences, formations et expériences ; vous vérifierez et choisirez exactement ce qu'il faut garder avant tout enregistrement. Ou passez cette étape et ajoutez les éléments vous-même plus tard.",
     skipStep: 'Passer cette étape →',

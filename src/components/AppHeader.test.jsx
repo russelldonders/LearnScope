@@ -275,3 +275,25 @@ it('uses the same manager visibility rules in mobile tabs', async () => {
     vi.unstubAllEnvs()
   }
 })
+
+describe('AppHeader main links', () => {
+  it('offers Skills and Learning to a brand-new learner with nothing in either', () => {
+    render(<MemoryRouter initialEntries={['/dashboard']}><AppHeader /></MemoryRouter>)
+    const nav = screen.getByRole('navigation')
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'nav.home', 'nav.skills', 'nav.experience', 'nav.learning', 'nav.plans',
+    ])
+  })
+
+  it('stays current on a sub-page: a skill under Skills, the catalogue and a course under Learning', () => {
+    render(<MemoryRouter initialEntries={['/skills/skill-1']}><AppHeader /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'nav.skills' }).className).toContain('font-medium')
+    cleanup()
+    render(<MemoryRouter initialEntries={['/training']}><AppHeader /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'nav.learning' }).className).toContain('font-medium')
+    cleanup()
+    render(<MemoryRouter initialEntries={['/courses/course-1/learn']}><AppHeader /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'nav.learning' }).className).toContain('font-medium')
+    expect(screen.getByRole('link', { name: 'nav.home' }).className).not.toContain('font-medium')
+  })
+})

@@ -109,7 +109,13 @@ export default function Onboarding() {
   return (
     <div className="min-h-screen bg-paper px-4 py-10">
       <div className="w-full max-w-xl mx-auto bg-card border border-hairline rounded-lg p-8">
-        <span className="font-display text-2xl text-ink mb-1 block">{t('onboarding.welcome')}</span>
+        {stepKeys.length > 1 && (
+          <p className="font-mono text-[10px] uppercase tracking-wide text-secondary mb-1">
+            {t('onboarding.stepCounter', { current: stepIndex + 1, total: stepKeys.length })}
+          </p>
+        )}
+        {/* Once, on the first step: later steps lead with their own heading. */}
+        {stepIndex === 0 && <h1 className="font-display text-2xl text-ink mb-1">{t('onboarding.welcome')}</h1>}
 
         {currentStep === 'import' && (
           <>

@@ -32,6 +32,9 @@ export default {
     logout: 'Uitloggen',
   },
   auth: {
+    passwordHint: 'Minstens 6 tekens. Een langere zin is veiliger.',
+    showPassword: 'Wachtwoord tonen',
+    hidePassword: 'Wachtwoord verbergen',
     email: 'E-mail',
     password: 'Wachtwoord',
     firstName: 'Voornaam',
@@ -157,6 +160,21 @@ export default {
     },
   },
   dashboard: {
+    gettingStarted: {
+      title: 'Aan de slag',
+      progress: '{done} van {total} klaar',
+      hide: 'Deze lijst verbergen',
+      done: 'Klaar',
+      addSkillTitle: 'Voeg een vaardigheid toe die je al hebt',
+      addSkillAction: 'Vaardigheid toevoegen',
+      currentRoleTitle: 'Leg je huidige functie vast',
+      currentRoleAction: 'Functie toevoegen',
+      logActivityTitle: 'Leg iets vast wat je hebt gedaan',
+      logActivityAction: 'Vastleggen',
+      logActivityNeedsSkill: 'Voeg eerst een vaardigheid toe.',
+      setGoalTitle: 'Stel een doel in je eigen woorden',
+      setGoalAction: 'Doel toevoegen',
+    },
     heading: 'Blijf je vaardigheden ontwikkelen',
     subheading: 'Focus op één nuttige stap en zie daarna hoe de rest van je ontwikkeling vorm krijgt.',
     emptyState: 'Je profiel is leeg. Begin met het toevoegen van een vaardigheid die je al hebt.',
@@ -1122,6 +1140,8 @@ export default {
     datesReversedFix: 'Datums corrigeren',
   },
   skillDetail: {
+    headerApplicationLevel: 'Toepassing: {level}',
+    headerKnowledgeLevel: 'Kennis: {level}',
     meaning: {
       label: 'Wat „{name}” betekent',
       placeholder: 'bijv. De Nederlandse taal: spreken, luisteren, lezen en schrijven',
@@ -1943,6 +1963,7 @@ export default {
       cancel: 'Annuleren',
     },
     selfAssess: {
+      chooseLevelFirst: 'Kies een niveau om het op te slaan.',
       whatYouAlreadyKnow: 'Wat je al weet',
       levelNow: 'Huidig niveau',
       confirmed: 'Bevestigd',
@@ -3032,6 +3053,7 @@ export default {
     submit: 'Nieuw wachtwoord opslaan',
   },
   onboarding: {
+    stepCounter: 'Stap {current} van {total}',
     welcome: 'Welkom bij LearnScope',
     importIntro: 'Laten we wat startinformatie in je profiel zetten. Als je een cv, LinkedIn-export of vergelijkbaar document bij de hand hebt, kunnen we je vaardigheden, cursussen en ervaring automatisch overnemen; je bekijkt en kiest precies wat je wilt houden voordat er iets wordt opgeslagen. Of sla dit over en voeg later zelf dingen toe.',
     skipStep: 'Deze stap overslaan →',

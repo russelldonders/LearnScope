@@ -35,7 +35,11 @@ export default function SelfAssessSection({
   // No such floor exists for practical (nothing plays an equivalent
   // "verified, can't walk back" role there).
   const confirmedFloor = isKnowledge ? skill.knowledge_level : null
-  const [level, setLevel] = useState(Math.max(currentLevel ?? 1, confirmedFloor ?? 1))
+  // Nothing is chosen until the learner picks a level: a pre-selected
+  // lowest level was saved as a real self-assessment whenever someone
+  // pressed Save without choosing. An existing self-assessment still opens
+  // on its own level.
+  const [level, setLevel] = useState(currentLevel == null ? null : Math.max(currentLevel, confirmedFloor ?? 1))
   const [comments, setComments] = useState('')
   const [showEvidence, setShowEvidence] = useState(false)
   const [evidenceUrl, setEvidenceUrl] = useState('')
@@ -96,6 +100,7 @@ export default function SelfAssessSection({
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
+    if (level == null) return
     if (!isKnowledge && scheduleNextReview && nextCheckinDate && nextCheckinDate < todayDateString()) {
       setError(t('modals.selfAssess.dateCantBeInPast'))
       return
@@ -340,11 +345,15 @@ export default function SelfAssessSection({
       )}
 
       {error && <p className="text-sm text-red-700">{error}</p>}
+      {level == null && (
+        <p id="self-assess-choose-level" className="text-xs text-secondary">{t('modals.selfAssess.chooseLevelFirst')}</p>
+      )}
 
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || level == null}
+          aria-describedby={level == null ? 'self-assess-choose-level' : undefined}
           className="flex-1 rounded-md bg-moss text-paper py-2 px-4 text-sm font-medium hover:opacity-90 disabled:opacity-60"
         >
           {saving ? t('modals.selfAssess.saving') : resolvedSubmitLabel}
