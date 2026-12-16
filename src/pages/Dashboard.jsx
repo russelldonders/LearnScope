@@ -12,6 +12,7 @@ import FindSkillModal from '../components/FindSkillModal'
 import SkillGoalsDashboardPanel from '../components/SkillGoalsDashboardPanel'
 import SkillGoalModal from '../components/SkillGoalModal'
 import QuickActivityLog from '../components/QuickActivityLog'
+import GettingStarted from '../components/GettingStarted'
 import { listActiveGoalsForAttention } from '../lib/skillGoals'
 import { isGoalAchieved, openGoalsFirst } from '../lib/skillGoalProgress'
 import { settledValue } from '../lib/settledValue'
@@ -40,6 +41,13 @@ async function countRows(table, userId, narrow = (query) => query) {
 // the CV import prompt is on Experience; courses in progress are on Learning.
 // With no goal due, how many of the rest show before "Show all".
 const NEXT_GOALS_COUNT = 3
+
+// Hiding the Getting started list is a choice for this browser only, like
+// any other dismissed tip; it also goes once every step is done.
+const gettingStartedHiddenKey = (userId) => `learnscope:getting-started-hidden:${userId}`
+function readGettingStartedHidden(userId) {
+  try { return window.localStorage.getItem(gettingStartedHiddenKey(userId)) === '1' } catch { return false }
+}
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -96,9 +104,11 @@ export default function Dashboard() {
       listConnections(user.id).then((c) => c.length),
       loadCurrentRoleBannerState(),
       listActiveGoalsForAttention(user.id),
+      // Activities the learner logged themselves (not a package's own).
+      countRows('xapi_statements', user.id, (query) => query.is('skill_resource_id', null)),
     ])
     const valueOr = (index, fallback) => settledValue(results, index, fallback)
-    setCounts({ skills: valueOr(0, 0), courses: valueOr(1, 0), experience: valueOr(2, 0), connections: valueOr(3, 0) })
+    setCounts({ skills: valueOr(0, 0), courses: valueOr(1, 0), experience: valueOr(2, 0), connections: valueOr(3, 0), activities: valueOr(6, 0) })
     setBannerState(valueOr(4, null))
     showGoals(valueOr(5, []))
     setLoading(false)
@@ -159,6 +169,36 @@ export default function Dashboard() {
   }
   const isEmpty = !loading && counts.skills + counts.experience + counts.courses + counts.connections === 0
 
+  const [gettingStartedHidden, setGettingStartedHidden] = useState(() => readGettingStartedHidden(user.id))
+  function hideGettingStarted() {
+    setGettingStartedHidden(true)
+    try { window.localStorage.setItem(gettingStartedHiddenKey(user.id), '1') } catch { /* private mode: hidden for this visit */ }
+  }
+  function focusQuickLog() {
+    const box = document.getElementById('quick-log-text')
+    box?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    box?.focus({ preventScroll: true })
+  }
+  // counts is null until the first load finishes; the list only shows after.
+  const stepCounts = counts ?? { skills: 0, experience: 0, activities: 0 }
+  const gettingStartedSteps = [
+    { key: 'skill', title: t('dashboard.gettingStarted.addSkillTitle'), done: stepCounts.skills > 0, actionLabel: t('dashboard.gettingStarted.addSkillAction'), onAction: () => setAddSkillOpen(true) },
+    { key: 'role', title: t('dashboard.gettingStarted.currentRoleTitle'), done: stepCounts.experience > 0, actionLabel: t('dashboard.gettingStarted.currentRoleAction'), onAction: () => navigate('/experience', { state: { autoOpenType: 'employment' } }) },
+    {
+      key: 'activity',
+      title: t('dashboard.gettingStarted.logActivityTitle'),
+      done: (stepCounts.activities ?? 0) > 0,
+      actionLabel: t('dashboard.gettingStarted.logActivityAction'),
+      onAction: focusQuickLog,
+      // The quick log only appears once there is a skill to log against.
+      blockedReason: stepCounts.skills > 0 ? null : t('dashboard.gettingStarted.logActivityNeedsSkill'),
+    },
+    { key: 'goal', title: t('dashboard.gettingStarted.setGoalTitle'), done: goals.length > 0, actionLabel: t('dashboard.gettingStarted.setGoalAction'), onAction: () => setAddGoalOpen(true) },
+  ]
+  // While it shows, it stands in for the empty-profile box, the current-role
+  // banner, an empty goals section and the row of counts.
+  const showGettingStarted = !loading && !gettingStartedHidden && gettingStartedSteps.some((step) => !step.done)
+
   return (
     <div className="min-h-screen bg-paper">
       <AppHeader />
@@ -169,7 +209,9 @@ export default function Dashboard() {
         {/* Anything overdue leads the page; nothing shows when nothing is. */}
         {!loading && counts.skills > 0 && <NeedsYourAttention overdueOnly onLogGoal={setOpenGoalId} />}
 
-        {!loading && (
+        {showGettingStarted && <GettingStarted steps={gettingStartedSteps} onHide={hideGettingStarted} />}
+
+        {!loading && !(showGettingStarted && orderedGoals.length === 0) && (
           <SkillGoalsDashboardPanel
             items={orderedGoals}
             collapsedCount={pinnedCount > 0 ? pinnedCount : NEXT_GOALS_COUNT}
@@ -188,7 +230,7 @@ export default function Dashboard() {
 
         {loading ? (
           <DashboardSkeleton />
-        ) : isEmpty ? (
+        ) : showGettingStarted ? null : isEmpty ? (
           <div className="text-center py-16 border border-dashed border-hairline rounded-lg">
             <p className="text-secondary mb-4">
               {t('dashboard.emptyState')}
@@ -206,6 +248,7 @@ export default function Dashboard() {
         )}
 
         {!loading &&
+          !showGettingStarted &&
           counts.experience === 0 &&
           counts.skills + counts.courses + counts.connections > 0 &&
           !bannerState?.current_role_banner_dismissed_at && (
