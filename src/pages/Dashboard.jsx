@@ -18,11 +18,16 @@ import { isGoalAchieved, openGoalsFirst } from '../lib/skillGoalProgress'
 import { settledValue } from '../lib/settledValue'
 import { todayDateString } from '../lib/checkin'
 
-// Drives the "add your current role" banner, dismissible on its own. (The
-// CV import banner lives on the Experience page; see ImportCvBanner.)
+// Drives the "add your current role" banner, dismissible on its own, and
+// whether the learner hid the Getting started list. Both are kept on the
+// profile so they follow the account to every device. (The CV import banner
+// lives on the Experience page; see ImportCvBanner.)
 async function loadCurrentRoleBannerState() {
-  const { data } = await supabase.rpc('get_my_profile').select('current_role_banner_dismissed_at').single()
-  return data ?? { current_role_banner_dismissed_at: null }
+  const { data } = await supabase
+    .rpc('get_my_profile')
+    .select('current_role_banner_dismissed_at, getting_started_hidden_at')
+    .single()
+  return data ?? { current_role_banner_dismissed_at: null, getting_started_hidden_at: null }
 }
 
 async function countRows(table, userId, narrow = (query) => query) {
@@ -41,13 +46,6 @@ async function countRows(table, userId, narrow = (query) => query) {
 // the CV import prompt is on Experience; courses in progress are on Learning.
 // With no goal due, how many of the rest show before "Show all".
 const NEXT_GOALS_COUNT = 3
-
-// Hiding the Getting started list is a choice for this browser only, like
-// any other dismissed tip; it also goes once every step is done.
-const gettingStartedHiddenKey = (userId) => `learnscope:getting-started-hidden:${userId}`
-function readGettingStartedHidden(userId) {
-  try { return window.localStorage.getItem(gettingStartedHiddenKey(userId)) === '1' } catch { return false }
-}
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -169,10 +167,12 @@ export default function Dashboard() {
   }
   const isEmpty = !loading && counts.skills + counts.experience + counts.courses + counts.connections === 0
 
-  const [gettingStartedHidden, setGettingStartedHidden] = useState(() => readGettingStartedHidden(user.id))
-  function hideGettingStarted() {
-    setGettingStartedHidden(true)
-    try { window.localStorage.setItem(gettingStartedHiddenKey(user.id), '1') } catch { /* private mode: hidden for this visit */ }
+  // Hiding the Getting started list is the learner's choice for the account;
+  // the list also goes once every step is done.
+  async function hideGettingStarted() {
+    const hiddenAt = new Date().toISOString()
+    setBannerState((prev) => ({ ...prev, getting_started_hidden_at: hiddenAt }))
+    await supabase.from('profiles').update({ getting_started_hidden_at: hiddenAt }).eq('id', user.id)
   }
   function focusQuickLog() {
     const box = document.getElementById('quick-log-text')
@@ -197,7 +197,7 @@ export default function Dashboard() {
   ]
   // While it shows, it stands in for the empty-profile box, the current-role
   // banner, an empty goals section and the row of counts.
-  const showGettingStarted = !loading && !gettingStartedHidden && gettingStartedSteps.some((step) => !step.done)
+  const showGettingStarted = !loading && !bannerState?.getting_started_hidden_at && gettingStartedSteps.some((step) => !step.done)
 
   return (
     <div className="min-h-screen bg-paper">
