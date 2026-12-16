@@ -4,7 +4,7 @@ import { getNavVisibility } from '../lib/navVisibility'
 
 const NavVisibilityContext = createContext(undefined)
 
-const DEFAULT_NAV_VISIBILITY = { hasSkills: true, hasCourses: true, hasConnectionsActivity: true }
+const DEFAULT_NAV_VISIBILITY = { hasConnectionsActivity: true }
 
 // Lives above the router (see App.jsx), same reasoning as
 // PendingActionsContext -- AppHeader remounts fresh on every page navigation

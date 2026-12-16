@@ -11,11 +11,18 @@ import { loadHeaderCache, peekHeaderCache } from '../lib/headerCache'
 // label is a translation key (LanguageContext) rather than literal text --
 // resolved per-item below so this nav/menu stays in one place regardless of
 // which language is active.
+// Skills and Learning show from the first visit, even when empty: hiding
+// them until something existed made the menu change shape under a new
+// learner and left the course catalogue (reached through Learning) with no
+// way in. Each page has its own empty state. People still waits for a
+// connection or request, since everything on it comes from other people.
+// A link is also current on its own sub-pages (a skill, a course) and on
+// any activePrefixes.
 const NAV_LINKS = [
   { to: '/dashboard', label: 'nav.home' },
-  { to: '/skills', label: 'nav.skills', requires: 'hasSkills' },
+  { to: '/skills', label: 'nav.skills' },
   { to: '/experience', label: 'nav.experience' },
-  { to: '/learning', label: 'nav.learning', requires: 'hasCourses' },
+  { to: '/learning', label: 'nav.learning', activePrefixes: ['/training', '/courses'] },
   { to: '/plans', label: 'nav.plans' },
   // Connections, teams and (for managers) the people they manage at an
   // employer all live on this one page; /team redirects to its My team tab.
@@ -368,7 +375,7 @@ export default function AppHeader({
                 key={link.to}
                 to={link.to}
                 className={`flex items-center gap-1.5 text-sm rounded-md px-2.5 py-1.5 whitespace-nowrap ${
-                  location.pathname === link.to || link.activePrefixes?.some((prefix) => location.pathname.startsWith(`${prefix}/`))
+                  [link.to, ...(link.activePrefixes ?? [])].some((prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`))
                     ? 'text-ink font-medium bg-paper'
                     : 'text-secondary hover:text-ink'
                 }`}
