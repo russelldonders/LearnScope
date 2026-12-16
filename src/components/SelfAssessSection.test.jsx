@@ -16,7 +16,7 @@ vi.mock('../lib/supabaseClient', () => {
     }
     return chain
   }
-  return { supabase: { from } }
+  return { supabase: { from, storage: { from: () => ({ upload: async () => ({ error: Error('Upload interrupted') }) }) } } }
 })
 vi.mock('../context/LanguageContext', () => import('../test/languageMock'))
 vi.mock('../lib/knowledgeLevelGuide', () => ({ ensureKnowledgeLevelGuide: () => Promise.resolve([]) }))
@@ -55,4 +55,33 @@ describe('SelfAssessSection', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
     expect(screen.queryByText('Choose a level to save it.')).not.toBeInTheDocument()
   })
+})
+
+it('holds a mobile assessment offline and blocks a second insert when the photo upload fails', async () => {
+  const { updateConnection } = await import('../mobile/connectivity')
+  vi.stubEnv('MODE', 'mobile')
+  updateConnection({ connected: false })
+  try {
+    const { act } = await import('react')
+    render(<SelfAssessSection skill={SKILL} user={{ id: 'me' }} axis="practical" onAssessed={vi.fn()} submitLabel="Save" />)
+    const level = screen.getByRole('button', { name: /Capable/ })
+    fireEvent.click(level)
+    expect(level).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByLabelText(/Provide evidence/i))
+    fireEvent.change(screen.getByLabelText('Take photo'), { target: { files: [new File(['x'], 'note.jpg', { type: 'image/jpeg' })] } })
+    const save = screen.getByRole('button', { name: 'Save' })
+    expect(save).toBeDisabled()
+    fireEvent.submit(save.closest('form'))
+    expect(inserts).toHaveLength(0)
+    await act(() => updateConnection({ connected: true }))
+    fireEvent.click(save)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Rating saved')
+    expect(save).toBeDisabled()
+    fireEvent.submit(save.closest('form'))
+    expect(inserts).toHaveLength(1)
+  } finally {
+    cleanup()
+    updateConnection({ connected: true })
+    vi.unstubAllEnvs()
+  }
 })

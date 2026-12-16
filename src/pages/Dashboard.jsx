@@ -1,3 +1,4 @@
+import HomeActions from '../mobile/HomeActions'
 import { useEffect, useState } from 'react'
 import { MoreWaysToProgress, NeedsYourAttention } from '../components/SkillsMomentum'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -48,7 +49,7 @@ async function countRows(table, userId, narrow = (query) => query) {
 const NEXT_GOALS_COUNT = 3
 
 export default function Dashboard() {
-  const { user } = useAuth()
+  const { user, managerContexts } = useAuth()
   const { refreshNavVisibility } = useNavVisibility()
   const { t } = useLanguage()
   const navigate = useNavigate()
@@ -205,6 +206,10 @@ export default function Dashboard() {
 
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-12">
         <h1 className="sr-only">{t('nav.home')}</h1>
+
+        {import.meta.env.MODE === 'mobile' && !loading && (counts.skills > 0 || managerContexts?.length > 0) && (
+          <HomeActions hasSkills={counts.skills > 0} manager={managerContexts?.length > 0} onLog={() => setFullFormOpen(true)} />
+        )}
 
         {/* Anything overdue leads the page; nothing shows when nothing is. */}
         {!loading && counts.skills > 0 && <NeedsYourAttention overdueOnly onLogGoal={setOpenGoalId} />}

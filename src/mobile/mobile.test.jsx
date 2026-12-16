@@ -63,6 +63,7 @@ it('stores and removes sessions without synchronizing the keychain', async () =>
 })
 
 it('warns while offline and clears on reconnect', async () => {
+  vi.stubEnv('MODE', 'mobile')
   render(<MemoryRouter><Device /></MemoryRouter>)
   expect(await screen.findByRole('status')).toHaveTextContent('not queued')
   await act(() => mocks.listeners.networkStatusChange({ connected: true }))
@@ -144,4 +145,11 @@ it('shows local photo size and releases the preview on removal', () => {
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('does not fall back to browser storage when device storage is locked', async () => {
+  mocks.set.mockRejectedValueOnce(Error('Locked'))
+  await expect(nativeAuth.storage.setItem('test-device-session', 'mock')).rejects.toThrow('Locked')
+  expect(localStorage.getItem('test-device-session')).toBeNull()
+  expect(sessionStorage.getItem('test-device-session')).toBeNull()
 })

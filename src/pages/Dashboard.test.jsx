@@ -100,3 +100,15 @@ describe('dashboard focus hierarchy', () => {
   })
 })
 
+
+it('opens the mobile log and shows My team only to managers', async () => {
+  const { default: HomeActions } = await import('../mobile/HomeActions')
+  const onLog = vi.fn()
+  const actions = manager => <MemoryRouter><HomeActions hasSkills manager={manager} onLog={onLog} /></MemoryRouter>
+  const { rerender } = render(actions(false))
+  expect(screen.queryByRole('link')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Log activity' }))
+  expect(onLog).toHaveBeenCalledOnce()
+  rerender(actions(true))
+  expect(screen.getByRole('link', { name: 'My team' })).toHaveAttribute('href', '/team')
+})

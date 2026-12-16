@@ -166,3 +166,34 @@ describe('ManagerTeamPanel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/less than an hour ago/)
   })
 })
+
+it('keeps the observation during an interruption and prevents resubmitting a saved rating', async () => {
+  vi.stubEnv('MODE', 'mobile')
+  const { act } = await import('react')
+  const { updateConnection } = await import('../../mobile/connectivity')
+  const onRate = vi.fn().mockRejectedValue(Object.assign(Error('Upload failed'), { ratingSaved: true }))
+  try {
+    render(<RateSkillDialog member={{ id: 'm1', name: 'Priya' }} skill={{ id: 's1', name: 'Facilitation', level: 4 }}
+      onRate={onRate} onLoadHistory={async () => []} onClose={vi.fn()} />)
+    const notes = screen.getByRole('textbox')
+    expect(notes).toHaveAccessibleDescription(/what you observed/)
+    fireEvent.change(notes, { target: { value: 'Summarised next steps' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
+    fireEvent.click(screen.getByLabelText(/Provide evidence/i))
+    const clip = new File(['x'], 'demo.mp4', { type: 'video/mp4' })
+    fireEvent.change(screen.getByLabelText('Record video'), { target: { files: [clip] } })
+    await act(() => updateConnection({ connected: false }))
+    const save = screen.getByRole('button', { name: 'Save rating' })
+    expect(save).toBeDisabled()
+    await act(() => updateConnection({ connected: true }))
+    expect(notes).toHaveValue('Summarised next steps')
+    fireEvent.click(save)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Rating saved')
+    expect(onRate).toHaveBeenCalledExactlyOnceWith({ level: 1, comments: 'Summarised next steps', evidenceUrl: null, files: [clip] })
+    expect(save).toBeDisabled()
+  } finally {
+    cleanup()
+    updateConnection({ connected: true })
+    vi.unstubAllEnvs()
+  }
+})

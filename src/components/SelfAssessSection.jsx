@@ -1,3 +1,4 @@
+import { useOffline, offlineMessage, savedMessage } from '../mobile/connectivity'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { uploadEvidenceFiles } from '../lib/skillEvidence'
@@ -44,6 +45,8 @@ export default function SelfAssessSection({
   const [showEvidence, setShowEvidence] = useState(false)
   const [evidenceUrl, setEvidenceUrl] = useState('')
   const [evidenceFiles, setEvidenceFiles] = useState([])
+  const offline = useOffline()
+  const [partial, setPartial] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [guideStatements, setGuideStatements] = useState([])
@@ -99,12 +102,14 @@ export default function SelfAssessSection({
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (offline || saving || partial) return
     setError(null)
     if (level == null) return
     if (!isKnowledge && scheduleNextReview && nextCheckinDate && nextCheckinDate < todayDateString()) {
       setError(t('modals.selfAssess.dateCantBeInPast'))
       return
     }
+    let recorded = false
     setSaving(true)
     try {
       const { data: assessment, error: assessmentError } = await supabase
@@ -120,6 +125,7 @@ export default function SelfAssessSection({
         .select()
         .single()
       if (assessmentError) throw assessmentError
+      recorded = true
 
       if (showEvidence && evidenceFiles.length > 0) {
         const paths = await uploadEvidenceFiles(user.id, skill.id, assessment.id, evidenceFiles)
@@ -165,7 +171,10 @@ export default function SelfAssessSection({
 
       onAssessed()
     } catch (err) {
-      setError(err.message)
+      if (recorded && import.meta.env.MODE === 'mobile') {
+        setPartial(true)
+        setError(savedMessage)
+      } else setError(err.message)
     } finally {
       setSaving(false)
     }
@@ -197,6 +206,7 @@ export default function SelfAssessSection({
             >
               <button
                 type="button"
+                aria-pressed={level === l}
                 onClick={() => !locked && setLevel(l)}
                 disabled={locked}
                 title={locked ? t('modals.selfAssess.lockedTooltip', { level: labels[confirmedFloor] }) : undefined}
@@ -344,7 +354,8 @@ export default function SelfAssessSection({
         </div>
       )}
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {offline && <p role="status" className="text-sm text-secondary">{offlineMessage}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {level == null && (
         <p id="self-assess-choose-level" className="text-xs text-secondary">{t('modals.selfAssess.chooseLevelFirst')}</p>
       )}
@@ -352,7 +363,7 @@ export default function SelfAssessSection({
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          disabled={saving || level == null}
+          disabled={saving || offline || partial || level == null}
           aria-describedby={level == null ? 'self-assess-choose-level' : undefined}
           className="flex-1 rounded-md bg-moss text-paper py-2 px-4 text-sm font-medium hover:opacity-90 disabled:opacity-60"
         >

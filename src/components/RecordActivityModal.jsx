@@ -1,3 +1,4 @@
+import { useOffline, offlineMessage } from '../mobile/connectivity'
 import { useEffect, useState } from 'react'
 import { XAPI_VERBS } from '../lib/xapiVerbs'
 import { buildStatement, experienceTrail } from '../lib/xapiStatement'
@@ -41,6 +42,7 @@ export default function RecordActivityModal({ actor, skills, experiences = [], r
   const [selectedSkills, setSelectedSkills] = useState([])
   const [skillPickerOpen, setSkillPickerOpen] = useState(false)
   const [relatedExperienceId, setRelatedExperienceId] = useState('')
+  const offline = useOffline()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [panelPrefs] = useState(loadPanelPreferences)
@@ -60,6 +62,7 @@ export default function RecordActivityModal({ actor, skills, experiences = [], r
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (offline || saving) return
     setError(null)
     let statement
     try {
@@ -327,12 +330,13 @@ export default function RecordActivityModal({ actor, skills, experiences = [], r
             />
           )}
 
+          {offline && <p role="status" className="text-sm text-secondary">{offlineMessage}</p>}
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
           <div className="flex items-center gap-2 pt-2">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || offline}
               className="flex-1 rounded-md bg-moss text-paper py-2 font-medium hover:opacity-90 disabled:opacity-60"
             >
               {saving ? t('modals.recordActivity.saving') : t('modals.recordActivity.logActivity')}

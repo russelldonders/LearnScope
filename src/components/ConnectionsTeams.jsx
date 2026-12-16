@@ -536,11 +536,16 @@ export default function ConnectionsTeams({ connections = [], currentUserName = '
   // the member's), before attaching the resulting paths.
   async function handleRateSkill(membershipId, skillId, { level, comments, evidenceUrl, files }) {
     const assessmentId = await createManagerTeamSkillAssessment(membershipId, skillId, { level, comments, evidenceUrl })
-    if (files?.length > 0) {
-      const paths = await uploadEvidenceFiles(user.id, skillId, assessmentId, files)
-      await setManagerTeamSkillAssessmentEvidence(assessmentId, paths)
+    try {
+      if (files?.length > 0) {
+        const paths = await uploadEvidenceFiles(user.id, skillId, assessmentId, files)
+        await setManagerTeamSkillAssessmentEvidence(assessmentId, paths)
+      }
+      await loadTeamDetail(teamId)
+    } catch (cause) {
+      if (import.meta.env.MODE !== 'mobile') throw cause
+      throw Object.assign(new Error('Rating saved'), { cause, ratingSaved: true })
     }
-    await loadTeamDetail(teamId)
   }
 
   // Push, don't force: only ever creates a manager_skill_suggestions

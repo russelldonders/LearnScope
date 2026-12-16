@@ -5,13 +5,14 @@ import { Network } from '@capacitor/network'
 import { Browser } from '@capacitor/browser'
 import { supabase } from '../lib/supabaseClient'
 import { callback } from './auth'
+import { updateConnection, useOffline } from './connectivity'
 import './device.css'
 
 export default function Device() {
   const navigate = useNavigate()
   const router = useRef(navigate)
   useEffect(() => { router.current = navigate }, [navigate])
-  const [offline, setOffline] = useState(false)
+  const offline = useOffline()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -32,7 +33,11 @@ export default function Device() {
         setFailed(true)
       }
     }
-    const status = ({ connected }) => active && setOffline(!connected)
+    let changed = false
+    const status = value => {
+      changed = true
+      if (active) updateConnection(value)
+    }
     const handles = [
       Network.addListener('networkStatusChange', status),
       App.addListener('appUrlOpen', open),
@@ -41,7 +46,9 @@ export default function Device() {
         else supabase.auth.stopAutoRefresh()
       }),
     ]
-    Network.getStatus().then(status)
+    Network.getStatus().then(value => {
+      if (!changed) status(value)
+    }).catch(() => { if (!changed) status({ connected: navigator.onLine }) })
     App.getLaunchUrl().then(open)
     return () => {
       active = false

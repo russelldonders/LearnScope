@@ -1,3 +1,4 @@
+import { useOffline, offlineMessage, savedMessage } from '../../mobile/connectivity'
 import { useEffect, useState } from 'react'
 import PersonAvatar from '../../components/PersonAvatar'
 import MutationFeedback from '../../components/MutationFeedback'
@@ -452,6 +453,8 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
   const [evidenceFiles, setEvidenceFiles] = useState([])
   const [showEvidence, setShowEvidence] = useState(false)
   const [history, setHistory] = useState([])
+  const offline = useOffline()
+  const [partial, setPartial] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -476,6 +479,7 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (offline || submitting || partial) return
     setSubmitting(true)
     setError(null)
     try {
@@ -487,7 +491,10 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
       })
       onClose()
     } catch (err) {
-      setError(err.message || t('managerTeam.rate.saveError'))
+      if (err.ratingSaved) {
+        setPartial(true)
+        setError(savedMessage)
+      } else setError(err.message || t('managerTeam.rate.saveError'))
     } finally {
       setSubmitting(false)
     }
@@ -526,6 +533,7 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
               <button
                 key={l}
                 type="button"
+                aria-pressed={level === l}
                 onClick={() => setLevel(l)}
                 className={`rounded-md border py-1.5 px-3 text-sm font-medium ${
                   level === l ? 'border-moss bg-moss/10 text-ink' : 'border-hairline text-secondary hover:bg-paper'
@@ -541,8 +549,12 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
           <label htmlFor="manager-rating-comments" className="block text-sm text-secondary mb-1">
             {t('managerTeam.rate.comments')}
           </label>
+          {import.meta.env.MODE === 'mobile' && (
+            <p id="observation-hint" className="text-xs text-secondary mb-2">Describe the task, what you observed and the outcome. Leave out customer details.</p>
+          )}
           <textarea
             id="manager-rating-comments"
+            aria-describedby={import.meta.env.MODE === 'mobile' ? 'observation-hint' : undefined}
             rows={3}
             value={comments}
             onChange={(e) => setComments(e.target.value)}
@@ -569,12 +581,13 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
           />
         )}
 
+        {offline && <p role="status" className="text-sm text-secondary">{offlineMessage}</p>}
         <MutationFeedback status="error" message={error} />
 
         <div className="flex items-center gap-2 pt-1">
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || offline || partial}
             className="flex-1 rounded-md bg-moss text-paper py-2 font-medium hover:opacity-90 disabled:opacity-60"
           >
             {submitting ? t('managerTeam.rate.saving') : t('managerTeam.rate.save')}
