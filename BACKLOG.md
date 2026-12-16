@@ -31,7 +31,9 @@ move active work to **In progress** and completed work to **Done**.
   sections (`ProviderConsole.test.jsx`) after their split. Needs an
   employer-admin test account adding to `env.test`.
 
-- Splitting any further large page file: use the method below, one commit
+- Splitting any further large page file (largest now: `SkillDetail.jsx`
+  at 970 lines, which has grown back since its split, and
+  `CourseLearn.jsx` at 868): use the method below, one commit
   per step, with no change to what users see:
   1. Page tests first. Render the whole page against mocked data and pin down
      what it shows and what it saves (`SkillDetail.test.jsx` and
@@ -50,6 +52,13 @@ move active work to **In progress** and completed work to **Done**.
 ## In progress
 
 ## Done
+
+- Split `provider/ProviderCourseEditor.jsx` (1,064 to 383 lines, 2026-12-16):
+  the publish, Global-submit and push-to-catalogue dialogs
+  (`CourseCatalogueDialogs.jsx`), `CourseHeader`, `CourseTrainers`,
+  `CourseImageUpload`, `src/lib/providerCourseForm.js` and
+  `useProviderCourseEditorData.js`, with page tests added first (10 new
+  cases). Not yet checked in a browser.
 
 - Isolated-learner Playwright tests (2026-12-16): `*.isolated.spec.ts` run as
   a learner created for each test through the Supabase admin API
