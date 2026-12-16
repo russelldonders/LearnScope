@@ -4,7 +4,7 @@ export function settings(env, target) {
   if (!['staging', 'production'].includes(target)) throw Error('Specify staging or production')
   const stage = target === 'staging'
   const ref = stage ? staging : env.PRODUCTION_PROJECT_REF
-  if (!/^[a-z]{20}$/.test(ref) || (!stage && ref === staging)) throw Error('Invalid project')
+  if (!ref || !/^[a-z]{20}$/.test(ref) || (!stage && ref === staging)) throw Error('Invalid project')
   const key = env.MOBILE_PUBLIC_KEY
   if (!/^sb_publishable_[\w-]{20,}$/.test(key)) {
     const parts = key?.split('.') ?? []

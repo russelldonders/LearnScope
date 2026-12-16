@@ -84,6 +84,7 @@ export default function Signup() {
       clearPendingEnrolCourseId()
     }
     const { error } = await signInWithGoogle(redirectTo)
+    if (import.meta.env.MODE === 'mobile') setGoogleSubmitting(false)
     if (error) {
       setError(error.message)
       setGoogleSubmitting(false)

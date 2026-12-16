@@ -704,6 +704,12 @@ export default function ProfilePrivacy() {
                     >
                       {t('profile.privacy.shareLink.copyButton')}
                     </button>
+                    {import.meta.env.MODE === 'mobile' && (
+                      <button type="button" className="rounded-md bg-moss text-paper px-3" onClick={async () => {
+                        const { Share } = await import('@capacitor/share')
+                        await Share.share({ title: 'LearnScope', url: createdLinkUrl }).catch(() => {})
+                      }}>Share</button>
+                    )}
                   </div>
                 </div>
               )}

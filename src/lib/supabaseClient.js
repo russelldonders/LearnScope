@@ -1,3 +1,4 @@
+import { mobile, nativeAuth } from '../mobile/auth'
 import { createClient } from '@supabase/supabase-js'
 import { fetchRetryingReads } from './networkRetry'
 
@@ -81,6 +82,6 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
         autoRefreshToken: false,
         detectSessionInUrl: false,
       }
-    : undefined,
+    : mobile ? nativeAuth : undefined,
   global: { fetch: guardedFetch },
 })

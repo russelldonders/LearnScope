@@ -69,7 +69,7 @@ export function duplicatePendingInviteMessage(email) {
 const INVITE_PATHS = { rate: 'rate', recommend: 'recommend', connect: 'connect' }
 
 function inviteUrl(shareCode, inviteType) {
-  return `${window.location.origin}/${INVITE_PATHS[inviteType] ?? 'rate'}/${shareCode}`
+  return `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/${INVITE_PATHS[inviteType] ?? 'rate'}/${shareCode}`
 }
 
 // An invitation to connect, not about any skill (connect invites in
@@ -228,7 +228,7 @@ export async function declineInvite(code) {
 export async function listIncomingRateInvites() {
   const { data, error } = await supabase.rpc('list_incoming_rate_invites')
   if (error) throw error
-  return (data ?? []).map((invite) => ({ ...invite, url: `${window.location.origin}/rate/${invite.share_code}` }))
+  return (data ?? []).map((invite) => ({ ...invite, url: `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/rate/${invite.share_code}` }))
 }
 
 // Same as listIncomingRateInvites but for pending skill recommendations --
@@ -238,7 +238,7 @@ export async function listIncomingRecommendInvites() {
   if (error) throw error
   return (data ?? []).map((invite) => ({
     ...invite,
-    url: `${window.location.origin}/recommend/${invite.share_code}`,
+    url: `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/recommend/${invite.share_code}`,
   }))
 }
 

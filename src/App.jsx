@@ -89,6 +89,8 @@ const OrganisationWorkspace = lazyRoute(() => import('./pages/organisation/Organ
 // they're signed in so the first tap to each opens straight away.
 const PRELOADED_PAGES = [Dashboard, Skills, SkillDetail, Experience, Learning, Activity]
 
+const Device = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/Device')) : null
+
 function App() {
   return (
     <BrowserRouter>
@@ -102,8 +104,9 @@ function App() {
         <PendingActionsProvider>
         <NavVisibilityProvider>
         <Suspense fallback={<RouteLoading />}>
+        {Device && <Device />}
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={Device ? <Navigate replace to="/dashboard" /> : <Landing />} />
           <Route path="/lti/session" element={<LtiSession />} />
           <Route path="/lti/deep-link" element={<LtiSession />} />
           <Route path="/lti/resources/:objectId" element={<LtiSession />} />

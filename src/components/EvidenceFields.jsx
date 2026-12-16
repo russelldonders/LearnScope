@@ -94,10 +94,23 @@ export default function EvidenceFields({ evidenceUrl, onEvidenceUrlChange, files
             dragging ? 'border-moss bg-moss/10' : 'border-hairline'
           }`}
         >
+          {import.meta.env.MODE === 'mobile' ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {['image', 'video'].map(kind => (
+                <label key={kind} className="relative rounded-md bg-moss text-paper p-3 text-sm font-medium focus-within:ring-2">
+                  {kind === 'image' ? 'Take photo' : 'Record video'}
+                  <input className="absolute inset-0 w-full opacity-0" type="file" capture="environment"
+                    accept={kind + '/*'} onChange={handleFileChange} />
+                </label>
+              ))}
+              <p className="w-full text-center text-xs text-secondary">10 MB per file. Check consent before recording.</p>
+            </div>
+          ) : <>
           <UploadIcon />
           <p className="text-xs text-secondary">
             {t('evidenceFields.dropHint')}
           </p>
+          </>}
           <button
             type="button"
             onClick={() => inputRef.current?.click()}

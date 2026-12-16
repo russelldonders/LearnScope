@@ -260,3 +260,18 @@ describe('AppHeader People link', () => {
     expect(screen.queryByRole('link', { name: 'nav.team' })).not.toBeInTheDocument()
   })
 })
+
+it('uses the same manager visibility rules in mobile tabs', async () => {
+  vi.stubEnv('MODE', 'mobile')
+  try {
+    const header = () => <MemoryRouter initialEntries={['/dashboard']}><AppHeader /></MemoryRouter>
+    const { rerender } = render(header())
+    expect(screen.getByText('nav.home').closest('nav')).toHaveClass('device-tabs')
+    expect(screen.queryByText('nav.people')).toBeNull()
+    authMock.value.managerContexts = [{ id: 'manager' }]
+    rerender(header())
+    expect(await screen.findByText('nav.people')).toHaveAttribute('href', '/connections')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

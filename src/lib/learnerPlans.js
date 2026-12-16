@@ -108,7 +108,7 @@ export async function recordPlanProgress(entries) {
 // connection or not. The share link is reusable until replaced; each
 // emailed invitation has its own single-use link.
 export function planInviteUrl(code) {
-  return `${window.location.origin}/plan-invite/${code}`
+  return `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/plan-invite/${code}`
 }
 
 export async function getPlanShareLink(planId) {

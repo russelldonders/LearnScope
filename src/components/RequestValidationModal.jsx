@@ -41,7 +41,7 @@ export default function RequestValidationModal({ skill, user, targetLevel, onClo
       })
       // Addressed on the server from the request itself: the validator's
       // email address never reaches the requester.
-      await sendValidationRequestEmail({ reviewUrl: `${window.location.origin}/validate-request/${requestId}` })
+      await sendValidationRequestEmail({ reviewUrl: `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/validate-request/${requestId}` })
       setSent(true)
     } catch (err) {
       setError(err.message)

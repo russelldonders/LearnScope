@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient'
 
 const ACCOUNT_LINK_FRAGMENT_KEY = 'account-link'
 
-export function buildAccountLinkUrl(token, origin = window.location.origin) {
+export function buildAccountLinkUrl(token, origin = (import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)) {
   const fragment = new URLSearchParams({ [ACCOUNT_LINK_FRAGMENT_KEY]: token })
   return `${origin}/profile/connected-accounts#${fragment.toString()}`
 }

@@ -7,7 +7,7 @@ import { supabase } from './supabaseClient'
 // 20260902300000_profile_share_links.sql.
 
 export function profileShareLinkUrl(token) {
-  return `${window.location.origin}/shared/${token}`
+  return `${(import.meta.env.VITE_MOBILE_ORIGIN || window.location.origin)}/shared/${token}`
 }
 
 // create_profile_share_link validates ownership of skillIds and the expiry

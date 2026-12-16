@@ -1,3 +1,4 @@
+import { google, mobile, redirect } from '../mobile/auth'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { getPendingInviteCode } from '../lib/connections'
 import { getPendingEnrolCourseId } from '../lib/courseCatalogue'
@@ -294,7 +295,7 @@ export function AuthProvider({ children }) {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}${redirectPath}`,
+          emailRedirectTo: redirect(redirectPath),
           data: { first_name: firstName?.trim() || null, last_name: lastName?.trim() || null },
         },
       })
@@ -303,7 +304,7 @@ export function AuthProvider({ children }) {
     // Also doubles as signup -- Supabase creates the account on first Google
     // login automatically, already-verified since Google owns the email.
     signInWithGoogle: (redirectTo) =>
-      supabase.auth.signInWithOAuth({
+      mobile ? google(supabase.auth, redirectTo) : supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: redirectTo ?? `${window.location.origin}/dashboard` },
       }),
@@ -313,13 +314,13 @@ export function AuthProvider({ children }) {
     },
     resetPasswordForEmail: (email) =>
       supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: redirect('/reset-password'),
       }),
     updatePassword: (password) => supabase.auth.updateUser({ password }),
     updateEmail: (email) =>
       supabase.auth.updateUser(
         { email },
-        { emailRedirectTo: `${window.location.origin}/profile` }
+        { emailRedirectTo: redirect('/profile') }
       ),
   }
 

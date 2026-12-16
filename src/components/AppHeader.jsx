@@ -362,10 +362,11 @@ export default function AppHeader({
           </div>
         </div>
         {!hideNavLinks && (
-          <nav className="flex items-center flex-wrap gap-1 sm:gap-3 mt-3">
+          <nav className={import.meta.env.MODE === 'mobile' ? 'device-tabs' : 'flex items-center flex-wrap gap-1 sm:gap-3 mt-3'}>
             {visibleNavLinks.map((link) => (
               <Link
                 key={link.to}
+                aria-current={location.pathname === link.to || location.pathname.startsWith(link.to + '/') ? 'page' : undefined}
                 to={link.to}
                 className={`flex items-center gap-1.5 text-sm rounded-md px-2.5 py-1.5 whitespace-nowrap ${
                   location.pathname === link.to || link.activePrefixes?.some((prefix) => location.pathname.startsWith(`${prefix}/`))
