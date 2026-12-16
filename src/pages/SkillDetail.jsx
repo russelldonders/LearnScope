@@ -509,22 +509,26 @@ export default function SkillDetail({ skillId, embedded = false }) {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-secondary flex items-center gap-1.5">
+                  <p className="text-sm text-secondary flex flex-wrap items-center gap-x-1.5">
                     {!displayedPracticalLevel && skill.lifecycle_stage && (
                       <LifecycleStageIcon stage={skill.lifecycle_stage} />
                     )}
                     {/* Two separate scales (Beginner-Expert for application,
                         Unfamiliar-Deep understanding for knowledge), so each
                         is named after its tab rather than shown bare. */}
-                    {displayedPracticalLevel
-                      ? t('skillDetail.headerApplicationLevel', { level: LEVEL_LABELS[displayedPracticalLevel] })
-                      : skill.lifecycle_stage
-                        ? SKILL_LIFECYCLE_LABELS[skill.lifecycle_stage]
-                        : t('skillDetail.notYetSelfAssessed')}
+                    <span className="whitespace-nowrap">
+                      {displayedPracticalLevel
+                        ? t('skillDetail.headerApplicationLevel', { level: LEVEL_LABELS[displayedPracticalLevel] })
+                        : skill.lifecycle_stage
+                          ? SKILL_LIFECYCLE_LABELS[skill.lifecycle_stage]
+                          : t('skillDetail.notYetSelfAssessed')}
+                    </span>
                     {displayedKnowledgeLevel && (
                       <>
                         <span aria-hidden="true">·</span>
-                        {t('skillDetail.headerKnowledgeLevel', { level: KNOWLEDGE_LEVEL_LABELS[displayedKnowledgeLevel] })}
+                        <span className="whitespace-nowrap">
+                          {t('skillDetail.headerKnowledgeLevel', { level: KNOWLEDGE_LEVEL_LABELS[displayedKnowledgeLevel] })}
+                        </span>
                       </>
                     )}
                   </p>
