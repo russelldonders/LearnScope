@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import AppHeader from '../../components/AppHeader'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import {
-  getCatalogueCourse,
   updateProviderCourse,
   submitCatalogueCourseForApproval,
   createDraftCourseVersion,
-  listCurrentVersionCatalogues,
 } from '../../lib/admin/catalogue'
 import { COURSE_STATUS_LABELS } from '../../lib/statusLabels'
 import { formFromCourse } from '../../lib/providerCourseForm'
@@ -17,6 +15,7 @@ import { CourseCohorts } from './CourseCohorts'
 import { PublishCourseDialog, SubmitToGlobalCatalogueDialog, PushToCatalogueDialog } from './CourseCatalogueDialogs'
 import { CourseHeader } from './CourseHeader'
 import { CourseTrainers } from './CourseTrainers'
+import { useProviderCourseEditorData } from './useProviderCourseEditorData'
 import { publishSystemCourseToGlobal } from '../../lib/admin/skillCourseGeneration'
 import { downloadCourseScormPackage } from '../../lib/scormExport'
 
@@ -45,10 +44,7 @@ export default function ProviderCourseEditor({ adminMode = false }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const employerContext = searchParams.get('org')
   const { user, organisationMemberships } = useAuth()
-  const [course, setCourse] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
-  const [error, setError] = useState(null)
+  const { course, loading, notFound, error, form, setForm, currentCatalogues, load } = useProviderCourseEditorData(courseId)
   // Kept in ?tab= so a refresh, the back button or a shared link opens the
   // same tab (Content when none is given).
   const tab = TABS.some((t) => t.id === searchParams.get('tab')) ? searchParams.get('tab') : 'content'
@@ -58,13 +54,6 @@ export default function ProviderCourseEditor({ adminMode = false }) {
     else next.set('tab', id)
     setSearchParams(next)
   }
-  // Name/type/duration/synopsis form state used to live inside CourseHeader
-  // (only mounted on the Info tab), with its own Save/Submit buttons. Lifted
-  // here so Save/Publish can sit above the tabs and work from either one --
-  // a nice side effect is that unsaved edits now survive switching to the
-  // Content tab and back, instead of being lost when CourseHeader unmounted.
-  const [form, setForm] = useState(null)
-  const loadedCourseIdRef = useRef(null)
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [showPublishDialog, setShowPublishDialog] = useState(false)
@@ -74,46 +63,6 @@ export default function ProviderCourseEditor({ adminMode = false }) {
   const [saveError, setSaveError] = useState(null)
   const [exportingScorm, setExportingScorm] = useState(false)
   const [exportError, setExportError] = useState(null)
-  // Whichever version is currently live for this course (which may not be
-  // the one being edited -- a new draft starts with no publications of its
-  // own, 0107) -- surfaced so the publish dialog can warn if publishing
-  // with no catalogue selected would pull the course out of a catalogue
-  // it's currently visible in.
-  const [currentCatalogues, setCurrentCatalogues] = useState([])
-
-  useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the loaders are recreated every render
-  }, [courseId])
-
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await getCatalogueCourse(courseId)
-      if (!data) {
-        setNotFound(true)
-      } else {
-        setCourse(data)
-        if (loadedCourseIdRef.current !== data.id) {
-          loadedCourseIdRef.current = data.id
-          setForm(formFromCourse(data))
-        }
-        if (data.status === 'draft' || data.status === 'rejected') {
-          listCurrentVersionCatalogues(data.version_group_id)
-            .then(setCurrentCatalogues)
-            .catch(() => setCurrentCatalogues([]))
-        }
-      }
-      return data
-    } catch (err) {
-      setError(err.message)
-      return null
-    } finally {
-      setLoading(false)
-    }
-  }
-
   async function handleSave(e) {
     e?.preventDefault()
     setSaving(true)
