@@ -5,10 +5,10 @@ move active work to **In progress** and completed work to **Done**.
 
 ## Open
 
-- Extend authenticated Playwright coverage beyond read-only learner smoke
-  tests. Profile edits, course-progress changes, and video-editor journeys need
-  isolated seeded records plus deterministic cleanup so parallel runs cannot
-  change the shared synthetic learner or leave staging data behind.
+- Browser tests for the video editor (`VideoEditorModal`). It is reached
+  only from the provider and employer consoles' resource library and needs an
+  uploaded video in Storage, so it needs a provider/employer-admin fixture and
+  a seeded video on top of the isolated-learner fixture below.
 
 - Translation scope note (learner-facing translation is complete): admin,
   provider and employer-admin consoles, TableControls' admin-only
@@ -50,6 +50,15 @@ move active work to **In progress** and completed work to **Done**.
 ## In progress
 
 ## Done
+
+- Isolated-learner Playwright tests (2026-12-16): `*.isolated.spec.ts` run as
+  a learner created for each test through the Supabase admin API
+  (`e2e/helpers/isolatedLearner.ts`), with only that learner's seeded records,
+  all deleted afterwards; records a killed run leaves are swept after an hour.
+  Only a local Supabase or Staging is accepted. Covers profile edits (saved,
+  kept after reload, blank name refused) and course progress (items marked
+  complete, kept after reload, course completed). Run against a local
+  `npx supabase start`; needs `E2E_SUPABASE_*` in `env.test` for Staging.
 
 - Fixed flaky unit-test runs (2026-11-21). Files failed to load now and then
   ("React.createContext is not a function", a missing source-map-js export)
