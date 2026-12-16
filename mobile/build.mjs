@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { build } from 'vite'
 import { settings } from './config.mjs'
@@ -21,6 +21,7 @@ await build({
   }],
   build: { outDir: webDir },
 })
+copyFileSync('mobile/mark.svg', webDir + '/favicon.svg')
 writeFileSync('ios/App/Mobile.xcconfig', 'PRODUCT_BUNDLE_IDENTIFIER = ' + appId + '\nMOBILE_NAME = ' + appName + '\n')
 writeFileSync('capacitor.config.json', JSON.stringify({
   appId, appName, webDir, loggingBehavior: 'none',

@@ -91,3 +91,26 @@ OWASP MASVS review priorities include storage, authentication, network, platform
 Marketing version 1.0.0 lives in the Xcode project and Android Gradle file. Bump both for releases. CI encodes workflow run number and attempt into three CFBundleVersion components. Android uses a positive growing BUILD_NUMBER. After staging sync use JDK 21, Android SDK 36 and `cd android && ./gradlew assembleDebug`. Verify system back, capture, Keystore, deep links and edge-to-edge insets before enabling Android distribution. No Android release key or Play upload is configured. Upgrade Capacitor packages together, review native template diffs and regenerate assets from mobile/icon.png as branding changes.
 
 Before a separate approved production release, register the production identifier, audit privacy declarations and SDK manifests, assess Sign in with Apple requirements for Google login, verify in-app account deletion, content rights, tracking, age rating, accessibility and subscription rules. Provide screenshots, support and privacy URLs, review credentials and submission notes. Recheck current Apple SDK rules and approve production signing and submission separately.
+
+## Internal beta security review
+
+See [internal TestFlight copy and acceptance steps](testflight.md). This source review covers the mobile implementation and the OWASP MASVS areas below. It does not certify compliance or confirm the live backend configuration.
+
+| Area | Current control | Required device check |
+| --- | --- | --- |
+| Storage | Supabase session and PKCE verifier use the native vault. iOS Keychain access requires an unlocked device and excludes sync. Android uses Keystore-backed encryption. A vault error must not switch to web storage. | Lock during refresh, reopen, sign out and reinstall. Check for a surviving iOS Keychain entry. |
+| Authentication | PKCE callback checks, foreground refresh and explicit sign-out failure feedback. An initial vault failure offers retry. Platform-admin impersonation requires the web console because it relies on isolated browser sessions. | Try expired and revoked sessions, simultaneous callbacks and account switching. Confirm stale screens cannot expose prior data. |
+| Platform and privacy | iOS masks the app switcher. Temporary image preview URLs are revoked. Photos and files remain subject to operating-system storage and sharing. | Verify background snapshots, camera permission denial and metadata. Screenshots and embedded location metadata remain risks. Test only with synthetic files. |
+| Network | Known offline state blocks submission in the activity, practical assessment and manager rating forms. A confirmed rating followed by an error disables resubmission in that form. | Disconnect mid-write. An unacknowledged insert may still have reached the server. Review history before retrying. Server idempotency and orphan-file cleanup remain open. |
+
+### Biometric decision
+
+Keep Face ID disabled for this beta. The current Keychain setting permits access on an unlocked device. A separate JavaScript prompt would leave session restoration and refresh outside its protection. An optional device lock should gate native access to session material before Supabase initialises and after background timeout. Evaluate LocalAuthentication with Keychain access control on iOS and BiometricPrompt with an authentication-bound Keystore key on Android. Never collect biometric samples or store a password. Keep authorisation, token revocation and membership checks on the server.
+
+Before rollout, define shared-device policy, re-lock timing and a recovery path through full Supabase sign-in. Cover biometric enrolment changes, cancellation, lockout, no passcode, expiry, interrupted camera capture, deep links while locked and account removal. Require an approved architecture decision and physical-device tests before changing the vault.
+
+### Branding and automated checks
+
+The native launcher and splash use mobile/icon.png. The mobile build substitutes mobile/mark.svg for the web favicon in the output directory only. The sign-in warning depends on the staging scheme. Keep the two marks aligned and review small sizes and contrast before release.
+
+The bundled Playwright smoke test exercises keyboard navigation, touch return from password recovery, overflow and axe WCAG A/AA checks on signed-out screens. It uses a mocked native bridge. Component tests simulate offline and partial writes with synthetic accounts. Run the validation command in .github/workflows/mobile.yml and the full web suite before signing.

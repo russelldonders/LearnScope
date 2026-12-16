@@ -33,7 +33,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node mobile/staging.mjs github --check
       - run: npm ci
-      - run: npm run lint && npm run test:run -- src/mobile src/components/AppHeader.test.jsx src/pages/CourseLearn.test.jsx
+      - run: npm run lint && npm run test:run -- src/mobile src/components/AppHeader.test.jsx src/pages/CourseLearn.test.jsx src/components/SelfAssessSection.test.jsx src/pages/manager/ManagerTeamPanel.test.jsx src/pages/Dashboard.test.jsx src/pages/admin/AdminUserDetail.test.jsx
       - run: npm run mobile:staging
         env:
           MOBILE_PUBLIC_KEY: sb_publishable_placeholder_not_a_real_key

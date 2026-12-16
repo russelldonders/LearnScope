@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>LearnScope</title>
+  <rect width="1024" height="1024" rx="192" fill="#4a6741"/>
+  <g fill="#eef0e7">
+    <rect x="304" y="220" width="137" height="577" rx="24"/>
+    <rect x="304" y="660" width="431" height="137" rx="24"/>
+    <circle cx="647" cy="340" r="85"/>
+  </g>
+</svg>
