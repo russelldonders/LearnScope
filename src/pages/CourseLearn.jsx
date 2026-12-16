@@ -81,6 +81,14 @@ export function CourseItemPlayer({
   const { t } = useLanguage()
   const isPageCourse = pageCount > 0
   const showsDone = isComplete && !hasNext
+  if (import.meta.env.MODE === 'mobile' && ['scorm', 'xapi', 'cmi5', 'lti'].includes(item.type)) {
+    return (
+      <a className="block rounded-md bg-moss text-paper p-4" target="_blank" rel="noopener noreferrer"
+        href={import.meta.env.VITE_MOBILE_ORIGIN + '/courses/' + encodeURIComponent(courseId) + '/learn'}>
+        Open course in your browser to launch this package. You may need to sign in again.
+      </a>
+    )
+  }
   const isScoredPage = item.type === 'page' && pageHasScoredTest(item.page_content)
   return (
     <>

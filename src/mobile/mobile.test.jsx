@@ -40,6 +40,7 @@ it('locks staging to its project and rejects privileged or unrelated keys', () =
   env.MOBILE_PUBLIC_KEY = key('anon', staging)
   expect(settings(env, 'staging').url).toBe('https://' + staging + '.supabase.co')
   expect(() => settings(env, 'production')).toThrow()
+  expect(() => settings({ ...env, MOBILE_WEB_ORIGIN: 'https://learnscope.example' }, 'staging')).toThrow()
 })
 
 it('accepts a single PKCE code only for known scheme, host and routes', () => {

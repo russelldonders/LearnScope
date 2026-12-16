@@ -14,6 +14,7 @@ export function settings(env, target) {
   }
   const origin = new URL(env.MOBILE_WEB_ORIGIN)
   if (origin.protocol !== 'https:' || origin.origin !== env.MOBILE_WEB_ORIGIN) throw Error('Expected HTTPS origin')
+  if (stage !== /(^|[.-])staging([.-]|$)/i.test(origin.hostname)) throw Error('Web host must match the build environment')
   return {
     appId: stage ? 'app.learnscope.staging' : 'app.learnscope.mobile',
     appName: stage ? 'LearnScope Stage' : 'LearnScope',

@@ -52,3 +52,4 @@ supabase/.branches/
 
 /capacitor.config.json
 /mobile-dist/
+/ios/App/Mobile.xcconfig

@@ -8,6 +8,7 @@ const webDir = 'mobile-dist'
 await build({
   mode: 'mobile',
   envDir: false,
+  envPrefix: 'LEARNSCOPE_MOBILE_UNUSED_',
   define: {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(url),
     'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(key),
@@ -20,6 +21,7 @@ await build({
   }],
   build: { outDir: webDir },
 })
+writeFileSync('ios/App/Mobile.xcconfig', 'PRODUCT_BUNDLE_IDENTIFIER = ' + appId + '\nMOBILE_NAME = ' + appName + '\n')
 writeFileSync('capacitor.config.json', JSON.stringify({
   appId, appName, webDir, loggingBehavior: 'none',
   ios: { contentInset: 'never' },

@@ -282,7 +282,7 @@ export async function unlinkResourceFromCourse(linkId) {
 // application/pdf instead, as browsers won't render a sandboxed PDF. An
 // isolated content origin would still be the stronger long-term fix.
 function publicUrlFor(path) {
-  return `/course-content/${path}`
+  return `${import.meta.env.VITE_MOBILE_ORIGIN || ''}/course-content/${path}`
 }
 
 const PAGE_MEDIA_MAX_BYTES = 50 * 1024 * 1024
