@@ -34,6 +34,11 @@ import SkillDetailDialogs from './SkillDetailDialogs'
 import SkillMeaning from '../components/SkillMeaning'
 import { timelineRows } from '../lib/activityTimeline'
 
+// The header's actions sit one step below the recommended next step (the
+// page's one filled button): outlined, and each with its name written out
+// rather than an icon alone.
+const HEADER_ACTION_CLASS = 'inline-flex items-center gap-1.5 rounded-md border border-hairline bg-card text-ink px-2.5 py-1.5 text-xs font-medium hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed'
+
 const DEMONSTRATE_TIMELINE_LENGTH = 5
 
 // Knowing about the skill (level, quizzes, learning), doing it (level,
@@ -483,7 +488,9 @@ export default function SkillDetail({ skillId, embedded = false }) {
         {skill && (
           <div className="bg-card border border-hairline rounded-lg p-6">
             <div className="mb-4">
-            <div className="flex items-start justify-between gap-4">
+            {/* On a phone the actions take their own row under the title, so
+                the skill's name keeps the full width. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="flex items-center gap-4">
                 <GrowthRing
                   level={displayedPracticalLevel}
@@ -540,7 +547,7 @@ export default function SkillDetail({ skillId, embedded = false }) {
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <button
                   type="button"
                   onClick={() =>
@@ -555,38 +562,36 @@ export default function SkillDetail({ skillId, embedded = false }) {
                       ? t('skillDetail.requestAiAssessmentDisabledHint')
                       : t('skillDetail.requestAiAssessment')
                   }
-                  className="rounded-full bg-moss text-paper text-xs font-medium px-2.5 sm:px-3 py-1.5 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className={HEADER_ACTION_CLASS}
                 >
                   <span aria-hidden="true">✨</span>
-                  <span className="hidden sm:inline"> {t('skillDetail.requestAiAssessment')}</span>
+                  {t('skillDetail.requestAiAssessment')}
                 </button>
                 <button
                   type="button"
                   id="skill-detail-history-button"
                   onClick={() => setHistoryOpen(true)}
                   aria-haspopup="dialog"
-                  aria-label={t('skillDetail.tabs.history')}
-                  title={t('skillDetail.tabs.history')}
-                  className="p-1.5 rounded-md text-moss hover:opacity-75 transition-opacity"
+                  className={HEADER_ACTION_CLASS}
                 >
                   {/* A clock with an arrow turning back: the skill's timeline. */}
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                     <path d="M3 3v5h5" />
                     <path d="M12 7v5l3 2" />
                   </svg>
+                  {t('skillDetail.tabs.history')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  aria-label={t('skillDetail.skillSettings')}
-                  title={t('skillDetail.skillSettings')}
-                  className="p-2 -m-2 rounded-md text-moss hover:opacity-75 transition-opacity"
+                  className={HEADER_ACTION_CLASS}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="3" />
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                   </svg>
+                  {t('skillDetail.skillSettings')}
                 </button>
               </div>
             </div>

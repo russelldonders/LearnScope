@@ -147,7 +147,7 @@ export default function SkillResourcesSection({ skill, user, knowledgeLevel = nu
           <button
             type="button"
             onClick={() => { setAdding(true); setEditingId(null) }}
-            className="rounded-md bg-moss text-paper text-xs font-medium px-3 py-1.5 hover:opacity-90"
+            className="rounded-md border border-hairline bg-card text-ink px-3 py-1.5 text-xs font-medium hover:bg-paper"
           >
             {t('skillDetail.resources.add')}
           </button>
