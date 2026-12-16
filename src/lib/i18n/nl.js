@@ -1125,6 +1125,8 @@ export default {
     datesReversedFix: 'Datums corrigeren',
   },
   skillDetail: {
+    headerApplicationLevel: 'Toepassing: {level}',
+    headerKnowledgeLevel: 'Kennis: {level}',
     meaning: {
       label: 'Wat „{name}” betekent',
       placeholder: 'bijv. De Nederlandse taal: spreken, luisteren, lezen en schrijven',

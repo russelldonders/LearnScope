@@ -1125,6 +1125,8 @@ export default {
     datesReversedFix: '更正日期',
   },
   skillDetail: {
+    headerApplicationLevel: '应用:{level}',
+    headerKnowledgeLevel: '知识:{level}',
     meaning: {
       label: '“{name}”的含义',
       placeholder: '例如：荷兰语：说、听、读、写',

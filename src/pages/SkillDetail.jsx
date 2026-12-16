@@ -14,7 +14,7 @@ import BackLink from '../components/BackLink'
 import GrowthRing from '../components/GrowthRing'
 import { listSkillGoals } from '../lib/skillGoals'
 import { enrolInCatalogueCourse, enrolInCourseCohort, listCourseCohorts, removePlannedCourse } from '../lib/courseCatalogue'
-import { LEVEL_LABELS } from '../lib/levels'
+import { KNOWLEDGE_LEVEL_LABELS, LEVEL_LABELS } from '../lib/levels'
 import { SKILL_LIFECYCLE_LABELS } from '../lib/skillLifecycle'
 import { isDiagnosticStatement, isPeerRatingStatement, packageSessionFromStatement } from '../lib/xapiStatement'
 import { saveActivity } from '../lib/activitySkillLinks'
@@ -506,11 +506,20 @@ export default function SkillDetail({ skillId, embedded = false }) {
                     {!displayedPracticalLevel && skill.lifecycle_stage && (
                       <LifecycleStageIcon stage={skill.lifecycle_stage} />
                     )}
+                    {/* Two separate scales (Beginner-Expert for application,
+                        Unfamiliar-Deep understanding for knowledge), so each
+                        is named after its tab rather than shown bare. */}
                     {displayedPracticalLevel
-                      ? LEVEL_LABELS[displayedPracticalLevel]
+                      ? t('skillDetail.headerApplicationLevel', { level: LEVEL_LABELS[displayedPracticalLevel] })
                       : skill.lifecycle_stage
                         ? SKILL_LIFECYCLE_LABELS[skill.lifecycle_stage]
                         : t('skillDetail.notYetSelfAssessed')}
+                    {displayedKnowledgeLevel && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        {t('skillDetail.headerKnowledgeLevel', { level: KNOWLEDGE_LEVEL_LABELS[displayedKnowledgeLevel] })}
+                      </>
+                    )}
                   </p>
                   {parentComposites.length > 0 && (
                     <p className="text-xs text-secondary mt-0.5">

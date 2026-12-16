@@ -1125,6 +1125,8 @@ export default {
     datesReversedFix: 'Corriger les dates',
   },
   skillDetail: {
+    headerApplicationLevel: 'Application : {level}',
+    headerKnowledgeLevel: 'Connaissance : {level}',
     meaning: {
       label: 'Ce que signifie « {name} »',
       placeholder: 'p. ex. La langue néerlandaise : parler, écouter, lire et écrire',

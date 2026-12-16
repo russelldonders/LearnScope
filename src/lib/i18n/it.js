@@ -1125,6 +1125,8 @@ export default {
     datesReversedFix: 'Correggi le date',
   },
   skillDetail: {
+    headerApplicationLevel: 'Applicazione: {level}',
+    headerKnowledgeLevel: 'Conoscenza: {level}',
     meaning: {
       label: 'Cosa significa «{name}»',
       placeholder: 'es. La lingua olandese: parlare, ascoltare, leggere e scrivere',
