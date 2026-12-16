@@ -49,3 +49,6 @@ supabase/.branches/
 .agents/
 .claude/skills/
 .impeccable/
+
+/capacitor.config.json
+/mobile-dist/

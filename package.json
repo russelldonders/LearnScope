@@ -14,7 +14,9 @@
     "test:db:pglite": "node scripts/run-pglite-tests.mjs",
     "test:db:pgtap": "node scripts/run-pgtap-tests.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "mobile:staging": "node mobile/build.mjs staging",
+    "mobile:production": "node mobile/build.mjs production"
   },
   "overrides": {
     "@xmldom/xmldom": "0.8.15"

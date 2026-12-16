@@ -1,0 +1,27 @@
+import { writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { build } from 'vite'
+import { settings } from './config.mjs'
+
+const { appName, appId, url, key, origin } = settings(process.env, process.argv[2])
+const webDir = 'mobile-dist'
+await build({
+  mode: 'mobile',
+  envDir: false,
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(url),
+    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(key),
+    'import.meta.env.VITE_MOBILE_ORIGIN': JSON.stringify(origin),
+    'import.meta.env.VITE_MOBILE_SCHEME': JSON.stringify(appId),
+  },
+  plugins: [{
+    name: 'safe-area',
+    transformIndexHtml: html => html.replace('initial-scale=1.0', 'initial-scale=1.0, viewport-fit=cover'),
+  }],
+  build: { outDir: webDir },
+})
+writeFileSync('capacitor.config.json', JSON.stringify({
+  appId, appName, webDir, loggingBehavior: 'none',
+  ios: { contentInset: 'never' },
+}))
+execFileSync('node_modules/.bin/cap', ['sync'], { stdio: 'inherit' })

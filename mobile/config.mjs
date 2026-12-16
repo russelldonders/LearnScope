@@ -1,0 +1,22 @@
+export const staging = 'ussqcmfxbbtncjvepuyn'
+
+export function settings(env, target) {
+  if (!['staging', 'production'].includes(target)) throw Error('Specify staging or production')
+  const stage = target === 'staging'
+  const ref = stage ? staging : env.PRODUCTION_PROJECT_REF
+  if (!/^[a-z]{20}$/.test(ref) || (!stage && ref === staging)) throw Error('Invalid project')
+  const key = env.MOBILE_PUBLIC_KEY
+  if (!/^sb_publishable_[\w-]{20,}$/.test(key)) {
+    const parts = key?.split('.') ?? []
+    if (parts.length !== 3) throw Error('Expected publishable or legacy anon key')
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url'))
+    if (payload.role !== 'anon' || payload.ref !== ref) throw Error('Wrong project or role')
+  }
+  const origin = new URL(env.MOBILE_WEB_ORIGIN)
+  if (origin.protocol !== 'https:' || origin.origin !== env.MOBILE_WEB_ORIGIN) throw Error('Expected HTTPS origin')
+  return {
+    appId: stage ? 'app.learnscope.staging' : 'app.learnscope.mobile',
+    appName: stage ? 'LearnScope Stage' : 'LearnScope',
+    url: 'https://' + ref + '.supabase.co', key, origin: origin.origin,
+  }
+}
