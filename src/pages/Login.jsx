@@ -66,7 +66,9 @@ export default function Login() {
     // form before that fetch resolves must still get the membership check
     // below, not slip through because the state update hadn't landed.
     const [{ data, error }, employer] = await Promise.all([
-      signIn(email, password),
+      signIn(email, password).catch(() => ({
+        error: { message: 'Unable to sign in. Check your connection and try again.' },
+      })),
       orgSlug ? getEmployerLoginContext(orgSlug).catch(() => null) : Promise.resolve(null),
     ])
     if (error) {
@@ -141,6 +143,9 @@ export default function Login() {
       style={orgBrandStyle(branding)}
     >
       <div className="w-full max-w-sm bg-[var(--org-background,var(--color-card))] border border-hairline rounded-lg p-8">
+        {import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.staging' && (
+          <p className="mb-3 font-mono uppercase tracking-wide text-xs text-secondary">Staging · Test accounts only</p>
+        )}
         <h1>
           <Link
             to={branding?.logoUrl ? `/organisations/${orgSlug}` : '/'}
@@ -182,6 +187,8 @@ export default function Login() {
             </label>
             <input
               id="email"
+              autoComplete="username"
+              autoCapitalize="none"
               type="email"
               required
               value={email}
@@ -200,6 +207,7 @@ export default function Login() {
             </div>
             <input
               id="password"
+              autoComplete="current-password"
               type="password"
               required
               value={password}

@@ -15,7 +15,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 function browserSessionStorage() {
-  return typeof window === 'undefined' ? null : window.sessionStorage
+  return mobile || typeof window === 'undefined' ? null : window.sessionStorage
 }
 
 export function readImpersonationState() {

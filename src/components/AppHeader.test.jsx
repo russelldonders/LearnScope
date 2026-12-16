@@ -305,3 +305,16 @@ describe('AppHeader main links', () => {
     expect(screen.getByRole('link', { name: 'nav.home' }).className).not.toContain('font-medium')
   })
 })
+
+it('warns a mobile user when logout fails', async () => {
+  vi.stubEnv('MODE', 'mobile')
+  try {
+    authMock.value.signOut.mockResolvedValueOnce({ error: Error('offline') })
+    render(<MemoryRouter><AppHeader /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    fireEvent.click(screen.getByText('menu.logout'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('still be signed in')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

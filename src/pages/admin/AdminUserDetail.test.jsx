@@ -95,3 +95,16 @@ describe('AdminUserDetail user preview', () => {
   })
 })
 
+
+it('keeps the isolated preview session out of the mobile WebView', async () => {
+  vi.stubEnv('MODE', 'mobile')
+  try {
+    adminUsersMock.getUserProfile.mockResolvedValue(profile)
+    renderPage()
+    expect(await screen.findByText(/Use the web console/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Preview as user' })).toBeNull()
+    expect(adminUsersMock.startUserImpersonation).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

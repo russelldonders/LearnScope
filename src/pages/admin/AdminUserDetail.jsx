@@ -51,6 +51,7 @@ export default function AdminUserDetail() {
 
   async function startPreview(event) {
     event.preventDefault()
+    if (import.meta.env.MODE === 'mobile') return
     setPreviewing(true)
     setPreviewError(null)
     const previewWindow = window.open('about:blank', '_blank')
@@ -95,7 +96,9 @@ export default function AdminUserDetail() {
                   <p className="font-mono text-xs text-secondary">{data.profile.userCode}</p>
                   <p className="text-sm text-secondary mb-3">{data.profile.email}</p>
                 </div>
-                <button
+                {import.meta.env.MODE === 'mobile' ? (
+                  <p className="text-sm text-secondary">Use the web console to preview a user in a separate window.</p>
+                ) : <button
                   type="button"
                   onClick={() => { setPreviewError(null); setPreviewOpen(true) }}
                   disabled={data.isPlatformAdmin || data.profile.accountStatus === 'blocked'}
@@ -103,7 +106,7 @@ export default function AdminUserDetail() {
                   className="rounded-md border border-hairline px-3 py-2 text-sm font-medium text-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Preview as user
-                </button>
+                </button>}
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
                 <StatusBadge

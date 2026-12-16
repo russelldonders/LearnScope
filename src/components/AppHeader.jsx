@@ -65,6 +65,7 @@ export default function AppHeader({
   const { navVisibility } = useNavVisibility()
   const { t } = useLanguage()
   const location = useLocation()
+  const [logoutFailed, setLogoutFailed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const menuRef = useRef(null)
@@ -356,9 +357,16 @@ export default function AppHeader({
                   <div className="my-1 border-t border-hairline" />
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setMenuOpen(false)
-                      signOut()
+                      if (import.meta.env.MODE !== 'mobile') return signOut()
+                      setLogoutFailed(false)
+                      try {
+                        const result = await signOut()
+                        if (result?.error) setLogoutFailed(true)
+                      } catch {
+                        setLogoutFailed(true)
+                      }
                     }}
                     className="block w-full text-left px-4 py-2 text-sm text-[var(--org-text,var(--color-ink))] hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]"
                   >
@@ -390,6 +398,7 @@ export default function AppHeader({
           </nav>
         ))}
       </div>
+      {logoutFailed && <p className="p-3 text-red-700" role="alert">Sign-out failed. You may still be signed in. Reconnect and try again.</p>}
       {notificationsOpen && (
         <div id="notification-drawer">
           <NotificationDrawer

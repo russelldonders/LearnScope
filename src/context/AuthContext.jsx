@@ -22,6 +22,7 @@ const PROFILE_SETTINGS_COLUMNS = 'onboarding_completed_at, first_name, last_name
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
+  const [restoreFailed, setRestoreFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   // null = not yet known, true/false = known. Only re-checked when the
   // signed-in user actually changes, not on every token refresh.
@@ -90,13 +91,18 @@ export function AuthProvider({ children }) {
         clearImpersonationState()
       }
 
-      const { data } = await supabase.auth.getSession()
+      const { data, error } = await supabase.auth.getSession()
+      if (mobile && error) throw error
       if (!cancelled) {
         setSession(data.session)
         setLoading(false)
       }
     }
-    initialiseSession()
+    if (mobile) {
+      initialiseSession().catch(() => {
+        if (!cancelled) setRestoreFailed(true)
+      })
+    } else initialiseSession()
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
@@ -324,6 +330,14 @@ export function AuthProvider({ children }) {
       ),
   }
 
+  if (restoreFailed) {
+    return (
+      <main className="min-h-screen bg-paper text-ink p-8 flex flex-col justify-center gap-4">
+        <p role="alert">LearnScope could not restore your session. Unlock your device and check your connection.</p>
+        <button className="bg-moss text-paper rounded-lg p-3" onClick={() => window.location.reload()}>Try again</button>
+      </main>
+    )
+  }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
