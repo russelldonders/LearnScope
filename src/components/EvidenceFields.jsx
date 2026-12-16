@@ -1,3 +1,4 @@
+import EvidencePreview from '../mobile/EvidencePreview'
 import { MAX_EVIDENCE_BYTES } from '../lib/evidenceLimits'
 import { useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
@@ -144,9 +145,10 @@ export default function EvidenceFields({ evidenceUrl, onEvidenceUrlChange, files
                 key={`${file.name}-${i}`}
                 className="flex items-center justify-between gap-2 text-xs text-secondary bg-paper border border-hairline rounded px-2 py-1"
               >
-                <span className="truncate min-w-0">{file.name}</span>
+                {import.meta.env.MODE === 'mobile' ? <EvidencePreview file={file} /> : <span className="truncate min-w-0">{file.name}</span>}
                 <button
                   type="button"
+                  aria-label={t('evidenceFields.remove') + ' ' + file.name}
                   onClick={() => removeFile(i)}
                   className="text-red-700 shrink-0"
                 >

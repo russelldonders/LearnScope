@@ -1,3 +1,4 @@
+import Tabs from '../mobile/Tabs'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -368,8 +369,10 @@ export default function AppHeader({
             </div>
           </div>
         </div>
-        {!hideNavLinks && (
-          <nav className={import.meta.env.MODE === 'mobile' ? 'device-tabs' : 'flex items-center flex-wrap gap-1 sm:gap-3 mt-3'}>
+        {!hideNavLinks && (import.meta.env.MODE === 'mobile' ? (
+          <Tabs key={location.pathname} links={visibleNavLinks} />
+        ) : (
+          <nav className="flex items-center flex-wrap gap-1 sm:gap-3 mt-3">
             {visibleNavLinks.map((link) => (
               <Link
                 key={link.to}
@@ -385,7 +388,7 @@ export default function AppHeader({
               </Link>
             ))}
           </nav>
-        )}
+        ))}
       </div>
       {notificationsOpen && (
         <div id="notification-drawer">

@@ -267,10 +267,18 @@ it('uses the same manager visibility rules in mobile tabs', async () => {
     const header = () => <MemoryRouter initialEntries={['/dashboard']}><AppHeader /></MemoryRouter>
     const { rerender } = render(header())
     expect(screen.getByText('nav.home').closest('nav')).toHaveClass('device-tabs')
+    const more = screen.getByRole('button', { name: 'nav.more' })
+    fireEvent.click(more)
+    expect(screen.getByText('nav.experience')).toHaveAttribute('href', '/experience')
     expect(screen.queryByText('nav.people')).toBeNull()
     authMock.value.managerContexts = [{ id: 'manager' }]
     rerender(header())
     expect(await screen.findByText('nav.people')).toHaveAttribute('href', '/connections')
+    fireEvent.keyDown(more, { key: 'Escape' })
+    expect(more).toHaveFocus()
+    expect(screen.queryByText('nav.people')).toBeNull()
+    fireEvent.click(screen.getByText('nav.skills'))
+    expect(screen.getByText('nav.skills')).toHaveAttribute('aria-current', 'page')
   } finally {
     vi.unstubAllEnvs()
   }

@@ -5,12 +5,12 @@ export function redirect(path) {
   return mobile ? scheme + '://auth/callback' + path : window.location.origin + path
 }
 
-export function callback(raw, expected = scheme) {
+export function callback(raw, expected = import.meta.env.VITE_MOBILE_SCHEME) {
   try {
     const url = new URL(raw)
     const path = url.pathname.slice('/callback'.length)
     const code = url.searchParams.get('code')
-    if (!raw.startsWith(expected + '://auth/callback/') || url.host !== 'auth' ||
+    if (!expected || url.username || url.password || !raw.startsWith(expected + '://auth/callback/') || url.host !== 'auth' ||
         url.hash || !code || url.searchParams.getAll('code').length !== 1 ||
         !/^\/callback\/(dashboard|profile|welcome|reset-password|(connect|rate|recommend|plan-invite)\/[\w-]+)$/.test(url.pathname)) return null
     const params = new URLSearchParams()

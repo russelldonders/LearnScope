@@ -5,6 +5,7 @@ export default {
     skipToMain: '跳转到主要内容',
   },
   nav: {
+    more: '更多',
     home: '首页',
     skills: '技能',
     experience: '经历',

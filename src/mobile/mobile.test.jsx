@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { settings, staging } from '../../mobile/config.mjs'
 import { callback, nativeAuth } from './auth'
 import { mobileFetch } from './transport'
@@ -9,10 +9,10 @@ import EvidenceFields from '../components/EvidenceFields'
 import { uploadEvidenceFiles } from '../lib/skillEvidence'
 
 const mocks = vi.hoisted(() => ({
-  listeners: {}, upload: vi.fn(), exchange: vi.fn(), remove: vi.fn(), set: vi.fn(), get: vi.fn(),
+  listeners: {}, start: vi.fn(), stop: vi.fn(), upload: vi.fn(), exchange: vi.fn(), remove: vi.fn(), set: vi.fn(), get: vi.fn(),
 }))
 vi.mock('../lib/supabaseClient', () => ({ supabase: {
-  auth: { exchangeCodeForSession: mocks.exchange },
+  auth: { exchangeCodeForSession: mocks.exchange, startAutoRefresh: mocks.start, stopAutoRefresh: mocks.stop },
   storage: { from: (bucket) => bucket === 'skill-evidence' && { upload: mocks.upload } },
 } }))
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true } }))
@@ -65,7 +65,6 @@ it('stores and removes sessions without synchronizing the keychain', async () =>
 it('warns while offline and clears on reconnect', async () => {
   render(<MemoryRouter><Device /></MemoryRouter>)
   expect(await screen.findByRole('status')).toHaveTextContent('not queued')
-  const { act } = await import('react')
   await act(() => mocks.listeners.networkStatusChange({ connected: true }))
   expect(screen.queryByRole('status')).toBeNull()
 })
@@ -97,4 +96,52 @@ it('passes a captured photo to private evidence storage with its original type',
   await uploadEvidenceFiles('user', 'skill', 'review', change.mock.calls[0][0])
   expect(mocks.upload).toHaveBeenCalledWith('user/skill/review-0.jpg', file, { upsert: true, contentType: 'image/jpeg' })
   await expect(uploadEvidenceFiles('user', 'skill', 'review', [{ size: 11 * 1024 ** 2 }])).rejects.toThrow('10MB')
+})
+
+function CurrentPath() {
+  return <output>{useLocation().pathname}</output>
+}
+
+it('exchanges a recovery code once, rejects foreign links and follows app lifecycle', async () => {
+  vi.stubEnv('VITE_MOBILE_SCHEME', 'app.learnscope.staging')
+  mocks.exchange.mockResolvedValue({ error: null })
+  render(<MemoryRouter><Device /><CurrentPath /></MemoryRouter>)
+  const { appUrlOpen, appStateChange } = mocks.listeners
+  await act(() => appUrlOpen({ url: 'app.learnscope.mobile://auth/callback/dashboard?code=bad' }))
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(mocks.exchange).not.toHaveBeenCalled()
+  const event = { url: 'app.learnscope.staging://auth/callback/reset-password?code=good' }
+  await act(() => appUrlOpen(event))
+  await act(() => appUrlOpen(event))
+  expect(mocks.exchange).toHaveBeenCalledExactlyOnceWith('good')
+  expect(screen.getByText('/reset-password')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+  appStateChange({ isActive: false })
+  appStateChange({ isActive: true })
+  expect(mocks.stop).toHaveBeenCalledOnce()
+  expect(mocks.start).toHaveBeenCalledOnce()
+})
+
+it('shows local photo size and releases the preview on removal', () => {
+  vi.stubEnv('MODE', 'mobile')
+  const create = vi.fn(() => 'blob:preview')
+  const revoke = vi.fn()
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = create
+    static revokeObjectURL = revoke
+  })
+  try {
+    const file = new File(['test'], 'evidence.jpg', { type: 'image/jpeg' })
+    const change = vi.fn()
+    const form = files => <EvidenceFields evidenceUrl="" files={files} onFilesChange={change} />
+    const { rerender } = render(form([file]))
+    expect(screen.getByText('1 KB')).toBeInTheDocument()
+    expect(create).toHaveBeenCalledWith(file)
+    fireEvent.click(screen.getByRole('button', { name: /remove evidence.jpg/ }))
+    expect(change).toHaveBeenCalledWith([])
+    rerender(form([]))
+    expect(revoke).toHaveBeenCalledWith('blob:preview')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

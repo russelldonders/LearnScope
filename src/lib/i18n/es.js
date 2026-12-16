@@ -5,6 +5,7 @@ export default {
     skipToMain: 'Saltar al contenido principal',
   },
   nav: {
+    more: 'Más',
     home: 'Inicio',
     skills: 'Habilidades',
     experience: 'Experiencia',
