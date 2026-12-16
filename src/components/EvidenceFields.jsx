@@ -1,3 +1,4 @@
+import { MAX_EVIDENCE_BYTES } from '../lib/evidenceLimits'
 import { useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 
@@ -13,14 +14,20 @@ function UploadIcon() {
 
 export default function EvidenceFields({ evidenceUrl, onEvidenceUrlChange, files, onFilesChange, onHide }) {
   const { t } = useLanguage()
+  const [tooLarge, setTooLarge] = useState(false)
   const inputRef = useRef(null)
   const [dragging, setDragging] = useState(false)
   const dragCounter = useRef(0)
 
   function handleFileChange(e) {
     const newFiles = Array.from(e.target.files ?? [])
-    onFilesChange([...files, ...newFiles])
     e.target.value = ''
+    if (import.meta.env.MODE === 'mobile') {
+      const oversized = newFiles.some(file => file.size > MAX_EVIDENCE_BYTES)
+      setTooLarge(oversized)
+      if (oversized) return
+    }
+    onFilesChange([...files, ...newFiles])
   }
 
   function removeFile(index) {
@@ -103,6 +110,7 @@ export default function EvidenceFields({ evidenceUrl, onEvidenceUrlChange, files
                     accept={kind + '/*'} onChange={handleFileChange} />
                 </label>
               ))}
+              {tooLarge && <p role="alert">Nothing added. Select files up to 10 MB each.</p>}
               <p className="w-full text-center text-xs text-secondary">10 MB per file. Check consent before recording.</p>
             </div>
           ) : <>

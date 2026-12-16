@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient'
 
-const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
+import { MAX_EVIDENCE_BYTES } from './evidenceLimits'
 
 export async function uploadEvidenceFiles(userId, skillId, assessmentId, files) {
   const paths = []
