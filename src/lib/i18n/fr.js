@@ -32,6 +32,9 @@ export default {
     logout: 'Se déconnecter',
   },
   auth: {
+    passwordHint: 'Au moins 6 caractères. Une phrase plus longue est plus sûre.',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     email: 'E-mail',
     password: 'Mot de passe',
     firstName: 'Prénom',

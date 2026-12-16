@@ -32,6 +32,9 @@ export default {
     logout: 'Esci',
   },
   auth: {
+    passwordHint: 'Almeno 6 caratteri. Una frase più lunga è più sicura.',
+    showPassword: 'Mostra password',
+    hidePassword: 'Nascondi password',
     email: 'E-mail',
     password: 'Password',
     firstName: 'Nome',

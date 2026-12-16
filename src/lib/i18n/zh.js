@@ -32,6 +32,9 @@ export default {
     logout: '退出登录',
   },
   auth: {
+    passwordHint: '至少 6 个字符。较长的短语更安全。',
+    showPassword: '显示密码',
+    hidePassword: '隐藏密码',
     email: '电子邮箱',
     password: '密码',
     firstName: '名',

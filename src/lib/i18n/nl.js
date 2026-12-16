@@ -32,6 +32,9 @@ export default {
     logout: 'Uitloggen',
   },
   auth: {
+    passwordHint: 'Minstens 6 tekens. Een langere zin is veiliger.',
+    showPassword: 'Wachtwoord tonen',
+    hidePassword: 'Wachtwoord verbergen',
     email: 'E-mail',
     password: 'Wachtwoord',
     firstName: 'Voornaam',
