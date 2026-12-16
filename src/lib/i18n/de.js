@@ -1945,6 +1945,7 @@ export default {
       cancel: 'Abbrechen',
     },
     selfAssess: {
+      chooseLevelFirst: 'Wählen Sie eine Stufe, um sie zu speichern.',
       whatYouAlreadyKnow: 'Was du bereits weißt',
       levelNow: 'Aktuelles Niveau',
       confirmed: 'Bestätigt',

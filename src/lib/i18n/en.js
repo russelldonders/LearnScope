@@ -1943,6 +1943,7 @@ export default {
       cancel: 'Cancel',
     },
     selfAssess: {
+      chooseLevelFirst: 'Choose a level to save it.',
       whatYouAlreadyKnow: 'What you already know',
       levelNow: 'Level now',
       confirmed: 'Confirmed',

@@ -1943,6 +1943,7 @@ export default {
       cancel: 'Annuleren',
     },
     selfAssess: {
+      chooseLevelFirst: 'Kies een niveau om het op te slaan.',
       whatYouAlreadyKnow: 'Wat je al weet',
       levelNow: 'Huidig niveau',
       confirmed: 'Bevestigd',

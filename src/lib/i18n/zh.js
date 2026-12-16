@@ -1933,6 +1933,7 @@ export default {
       cancel: '取消',
     },
     selfAssess: {
+      chooseLevelFirst: '请选择一个级别后再保存。',
       whatYouAlreadyKnow: '你已经了解的内容',
       levelNow: '当前水平',
       confirmed: '已确认',
