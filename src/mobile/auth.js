@@ -32,6 +32,8 @@ async function vault() {
 }
 
 export const nativeAuth = {
+  // Supabase uses this key for the session and derives its PKCE verifier key from it.
+  storageKey: import.meta.env.VITE_MOBILE_STORAGE_KEY,
   flowType: 'pkce',
   detectSessionInUrl: false,
   persistSession: true,

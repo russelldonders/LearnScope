@@ -153,3 +153,20 @@ it('does not fall back to browser storage when device storage is locked', async 
   expect(localStorage.getItem('test-device-session')).toBeNull()
   expect(sessionStorage.getItem('test-device-session')).toBeNull()
 })
+
+it('keeps one Apple identifier while separating credentials, local data and callbacks', () => {
+  const env = { MOBILE_PUBLIC_KEY: 'sb_publishable_01234567890123456789' }
+  const stage = settings({ ...env, MOBILE_WEB_ORIGIN: 'https://staging.example.org' }, 'staging')
+  const release = settings({ ...env, MOBILE_WEB_ORIGIN: 'https://example.org', PRODUCTION_PROJECT_REF: 'abcdefghijklmnopqrst' }, 'production')
+  expect(stage.appId).toBe('app.learnscope.mobile')
+  expect(stage.appId).toBe(release.appId)
+  expect(stage.appName).toBe('LearnScope')
+  expect(stage.hostname).not.toBe(release.hostname)
+  expect(stage.storageKey).not.toBe(release.storageKey)
+  expect(stage.url).not.toBe(release.url)
+  for (const [a, b] of [[stage, release], [release, stage]]) {
+    const url = a.scheme + '://auth/callback/dashboard?code=test'
+    expect(callback(url, a.scheme)).toEqual({ code: 'test', path: '/dashboard' })
+    expect(callback(url, b.scheme)).toBeNull()
+  }
+})

@@ -20,7 +20,7 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
-      if (url.origin !== 'https://localhost') return route.abort()
+      if (url.origin !== 'https://staging.localhost') return route.abort()
       const file = 'mobile-dist' + url.pathname
       return route.fulfill({ path: url.pathname !== '/' && existsSync(file) ? file : 'mobile-dist/index.html' })
     })
@@ -34,11 +34,12 @@ try {
         nativePromise: async (_, method) => method === 'getStatus' ? { connected: true } : { data: null },
       }
     })
-    await page.goto('https://localhost/')
+    await page.goto('https://staging.localhost/')
     try {
       await page.locator('input[type=password]').waitFor({ timeout: 10000 })
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), colorScheme === 'dark')
+      await page.getByText('Staging · Test accounts only').waitFor()
       await checkScreen()
       await page.locator('#email').focus()
       await page.keyboard.press('Tab')

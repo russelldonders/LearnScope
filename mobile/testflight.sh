@@ -3,7 +3,11 @@
 set -euo pipefail
 umask 077
 [[ "${GITHUB_ACTIONS:-}" == true && "$(uname)" == Darwin ]]
-[[ "$(node -p "require('./ios/App/App/capacitor.config.json').appId")" == app.learnscope.staging ]]
+export LEARNSCOPE_SIGNING=true
+node mobile/verify-ios.mjs
+for name in TEAM_ID CERTIFICATE CERT_PASSWORD PROFILE ASC_KEY_ID ASC_ISSUER ASC_KEY; do
+  [[ -n "${!name:-}" ]] || { echo "Missing signing input $name"; exit 1; }
+done
 work=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXX")
 keychain="$work/build.keychain-db"
 password=$(openssl rand -hex 32)
@@ -19,7 +23,7 @@ printf %s "$PROFILE" | base64 -D > "$work/stage.mobileprovision"
 security cms -D -i "$work/stage.mobileprovision" > "$work/profile.plist"
 uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$work/profile.plist")
 identifier=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$work/profile.plist")
-[[ "$identifier" == "$TEAM_ID.app.learnscope.staging" ]]
+[[ "$identifier" == "$TEAM_ID.app.learnscope.mobile" ]]
 profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profiles"
 cp "$work/stage.mobileprovision" "$profiles/$uuid.mobileprovision"
@@ -33,6 +37,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   CURRENT_PROJECT_VERSION="$number" DEVELOPMENT_TEAM="$TEAM_ID" \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' \
   PROVISIONING_PROFILE_SPECIFIER="$uuid" archive
+node mobile/verify-ios.mjs "$work/App.xcarchive/Products/Applications/App.app"
 cat > "$work/export.plist" <<PLIST
 <plist version="1.0"><dict>
 <key>method</key><string>app-store-connect</string>
@@ -41,7 +46,7 @@ cat > "$work/export.plist" <<PLIST
 <key>manageAppVersionAndBuildNumber</key><false/>
 <key>signingStyle</key><string>manual</string>
 <key>teamID</key><string>$TEAM_ID</string>
-<key>provisioningProfiles</key><dict><key>app.learnscope.staging</key><string>$uuid</string></dict>
+<key>provisioningProfiles</key><dict><key>app.learnscope.mobile</key><string>$uuid</string></dict>
 </dict></plist>
 PLIST
 xcodebuild -exportArchive -archivePath "$work/App.xcarchive" -exportPath "$work/export" \

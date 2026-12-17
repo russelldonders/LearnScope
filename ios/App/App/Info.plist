@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleURLTypes</key>
-    <array><dict><key>CFBundleURLSchemes</key><array><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string></array></dict></array>
+    <array><dict><key>CFBundleURLSchemes</key><array><string>$(MOBILE_SCHEME)</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Photograph certificates or record workplace evidence for your assessment.</string>
     <key>NSMicrophoneUsageDescription</key><string>Include sound in a workplace evidence video you record.</string>
     <key>NSPhotoLibraryUsageDescription</key><string>Choose photos or videos to attach as evidence.</string>

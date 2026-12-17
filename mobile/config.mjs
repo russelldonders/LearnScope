@@ -1,5 +1,7 @@
 export const staging = 'ussqcmfxbbtncjvepuyn'
 
+export const appleId = 'app.learnscope.mobile'
+
 export function settings(env, target) {
   if (!['staging', 'production'].includes(target)) throw Error('Specify staging or production')
   const stage = target === 'staging'
@@ -16,8 +18,11 @@ export function settings(env, target) {
   if (origin.protocol !== 'https:' || origin.origin !== env.MOBILE_WEB_ORIGIN) throw Error('Expected HTTPS origin')
   if (stage !== /(^|[.-])staging([.-]|$)/i.test(origin.hostname)) throw Error('Web host must match the build environment')
   return {
-    appId: stage ? 'app.learnscope.staging' : 'app.learnscope.mobile',
-    appName: stage ? 'LearnScope Stage' : 'LearnScope',
+    appId: appleId,
+    appName: 'LearnScope',
+    scheme: stage ? 'app.learnscope.staging' : appleId,
+    hostname: stage ? 'staging.localhost' : 'localhost',
+    storageKey: 'learnscope-' + target + '-' + ref + '-auth',
     url: 'https://' + ref + '.supabase.co', key, origin: origin.origin,
   }
 }
