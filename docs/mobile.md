@@ -18,14 +18,18 @@ Use Node 24 and npm ci. Start with feature/mobile-app. No local Mac is required 
 | Input | Staging | Production preparation only |
 | --- | --- | --- |
 | Command | npm run mobile:staging | npm run mobile:production |
-| Bundle and scheme | app.learnscope.staging | app.learnscope.mobile |
+| Apple bundle ID | app.learnscope.mobile | app.learnscope.mobile |
+| Callback scheme and Android ID | app.learnscope.staging | app.learnscope.mobile |
+| WebView host | staging.localhost | localhost |
 | Supabase project | ussqcmfxbbtncjvepuyn | PRODUCTION_PROJECT_REF, a different project |
 | MOBILE_PUBLIC_KEY | Staging publishable key or project-matched legacy anon JWT | Corresponding production public key |
 | MOBILE_WEB_ORIGIN | Exact HTTPS origin of trusted staging Vercel deployment, no trailing slash, staging as a hostname segment | Verified production HTTPS origin without staging |
 
 Confirm the preview actually uses the staging project and is accessible from the phone without a Vercel bypass token. This host receives authenticated JSON requests. Review its ownership and deployment settings before approving any run. The hostname check alone cannot establish trust. Opaque publishable keys cannot be matched to a project offline. Never supply a service-role JWT, secret key or privileged server environment. Use staging-only accounts and synthetic evidence.
 
-The script builds mobile-dist, writes capacitor.config.json and ios/App/Mobile.xcconfig and syncs both platforms. These outputs are ignored. Rebuild when changing targets and before opening a native IDE. Keep native source edits under ios and android. Run npm run dev for the web UI. A web browser cannot use the device vault. Use npm run build for the unchanged web target. No server.url is configured. All application JS is bundled. Ordinary page-based tests, course media and assessment forms use shared code. SCORM, xAPI, cmi5 and LTI launches in CourseLearn use a separate browser login. Verify standalone skill packages, downloads, third-party integrations, cross-origin media and export formats separately. The HTTP adapter supports JSON API calls, not binary API responses or multipart API uploads. Supabase Storage stays on the standard client.
+The Apple ID stays fixed when changing backends. Both builds use the same app container. They cannot be installed side by side. Separate local origins isolate Web Storage. The Supabase storage key includes the environment and project for both sessions and PKCE verifiers. This is logical isolation, not separate Keychain access groups. Switching back may restore an earlier session. Sign out before changing builds and check both directions on hardware. OAuth browser cookies and OS permissions can persist.
+
+The script builds mobile-dist, writes capacitor.config.json and ios/App/Mobile.xcconfig and syncs both platforms. These outputs are ignored. Rebuild when changing targets and before opening a native IDE. Use the npm scripts for sync. A standalone cap sync would copy the last iOS config to Android. Keep native source edits under ios and android. Run npm run dev for the web UI. A web browser cannot use the device vault. Use npm run build for the unchanged web target. No server.url is configured. All application JS is bundled. Ordinary page-based tests, course media and assessment forms use shared code. SCORM, xAPI, cmi5 and LTI launches in CourseLearn use a separate browser login. Verify standalone skill packages, downloads, third-party integrations, cross-origin media and export formats separately. The HTTP adapter supports JSON API calls, not binary API responses or multipart API uploads. Supabase Storage stays on the standard client.
 
 ## Optional administrative setup from a trusted checkout
 
@@ -42,37 +46,7 @@ Mobile uses Supabase PKCE with automatic URL parsing disabled. The OS delivers l
 
 ## No-Mac TestFlight setup
 
-1. Confirm GitHub write and Actions workflow permissions. Push feature/mobile-app. On the public repository this starts an unsigned iPhone simulator compile with placeholder settings. A mobile-check-* tag also validates. Confirm a green run before preparing distribution. Check runner billing and get approval before any paid use.
-2. An Apple Developer Program team member with the appropriate permissions must accept current agreements. Obtain approval before enrolling or paying. Register explicit App ID app.learnscope.staging and create its iOS app in App Store Connect with an available name and unique SKU. These identifiers are proposed and unreserved. Change mobile/config.mjs, the signing script and redirect allowlist together if needed.
-3. Use an existing Apple Distribution certificate with its private key in a password-protected p12 or create one on a trusted computer using OpenSSL. Keep all private files outside the repository. Generate an encrypted key and CSR with the commands below. Upload the CSR in Certificates, Identifiers & Profiles, download distribution.cer and export the p12. Create an App Store Connect distribution provisioning profile for the staging App ID and the same certificate. TestFlight does not require a device UDID.
-4. In App Store Connect Users and Access, Integrations, create a team API key with upload permission (App Manager if required). Save the issuer ID and key ID. Download the p8 once and protect it.
-5. In GitHub Settings → Environments create **ios-staging** before requesting an upload. Require a reviewer, restrict deployment tags to mobile-testflight-* and allow feature/mobile-app for manual dispatch if needed. Protect tag creation. Review the exact commit including workflow and scripts before approving. Keep signing secrets environment-scoped. Do not send them in chat.
-
-```sh
-openssl genpkey -algorithm RSA -aes-256-cbc -pkeyopt rsa_keygen_bits:2048 -out distribution.key
-openssl req -new -key distribution.key -out distribution.csr
-openssl x509 -inform DER -in distribution.cer -out distribution.pem
-openssl pkcs12 -export -inkey distribution.key -in distribution.pem -out distribution.p12
-```
-
-| Environment variables | Value |
-| --- | --- |
-| MOBILE_WEB_ORIGIN | Verified staging origin as above |
-| APPLE_TEAM_ID | Apple Developer team ID |
-| ASC_KEY_ID, ASC_ISSUER_ID | App Store Connect API identifiers |
-
-| Environment secrets | Value |
-| --- | --- |
-| MOBILE_PUBLIC_KEY | Raw Supabase staging public key |
-| DISTRIBUTION_P12_BASE64 | Base64 of distribution.p12 |
-| DISTRIBUTION_P12_PASSWORD | Raw export password |
-| STAGING_PROFILE_BASE64 | Base64 of the mobileprovision file |
-| ASC_PRIVATE_KEY_BASE64 | Base64 of the p8 file |
-
-Use `openssl base64 -A -in FILE` for each encoded secret, preferably piping directly to a secure input. Base64 does not encrypt the data.
-
-6. Only after explicit upload approval, create a unique tag such as mobile-testflight-001 on the verified feature commit and push that tag only. GitHub Actions discovers tag workflows before they are on the default branch. Once the workflow exists on the default branch, Run workflow on feature/mobile-app with upload checked is another option. Review the environment gate. The job imports signing files into a disposable runner and uses xcodebuild to upload an **internal-only** build. No App Store submission workflow is provided.
-7. Wait for Apple processing. Complete export compliance accurately, including the secure storage dependency. In App Store Connect → TestFlight → Internal Testing, add the processed build to a group, then add your eligible App Store Connect account. Install Apple's TestFlight from the App Store, open the email invitation on the iPhone, accept, install LearnScope Stage and sign in with a staging account. Builds expire after 90 days. External testers require a different export and potentially Beta App Review.
+Follow the [Apple registration, signing and installation guide](iphone-setup.md). The iOS workflow uses one app record. It checks the compiled identifier, callback scheme, WebView hostname and staging bundle markers before upload. Keep the staging Supabase redirect unchanged.
 
 ## Verification and maintenance
 
@@ -90,7 +64,7 @@ OWASP MASVS review priorities include storage, authentication, network, platform
 
 Marketing version 1.0.0 lives in the Xcode project and Android Gradle file. Bump both for releases. CI encodes workflow run number and attempt into three CFBundleVersion components. Android uses a positive growing BUILD_NUMBER. After staging sync use JDK 21, Android SDK 36 and `cd android && ./gradlew assembleDebug`. Verify system back, capture, Keystore, deep links and edge-to-edge insets before enabling Android distribution. No Android release key or Play upload is configured. Upgrade Capacitor packages together, review native template diffs and regenerate assets from mobile/icon.png as branding changes.
 
-Before a separate approved production release, register the production identifier, audit privacy declarations and SDK manifests, assess Sign in with Apple requirements for Google login, verify in-app account deletion, content rights, tracking, age rating, accessibility and subscription rules. Provide screenshots, support and privacy URLs, review credentials and submission notes. Recheck current Apple SDK rules and approve production signing and submission separately.
+Before a separate approved production release, reuse the Apple record, build a new production binary with its own callback allowlist, audit privacy declarations and SDK manifests, assess Sign in with Apple requirements for Google login, verify in-app account deletion, content rights, tracking, age rating, accessibility and subscription rules. Provide screenshots, support and privacy URLs, review credentials and submission notes. Recheck current Apple SDK rules and approve production signing and submission separately.
 
 ## Internal beta security review
 

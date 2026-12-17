@@ -1,4 +1,4 @@
-# LearnScope Stage · Internal iPhone beta 1.0.0
+# LearnScope · Internal iPhone beta 1.0.0
 
 Draft for App Store Connect. Use only after a signed build has passed staging sign-in and upload checks. Use the build number Apple processed.
 
@@ -25,6 +25,6 @@ Changes are not queued offline. Closing the form or app can lose unsaved work. F
 
 ## Release owner checklist
 
-- Verify app.learnscope.staging, the staging account banner and the moss LearnScope mark. Keep the production app separate.
+- Verify bundle app.learnscope.mobile, callback scheme app.learnscope.staging, the staging account banner and the moss LearnScope mark. The beta replaces any installed App Store version.
 - Confirm that staged accounts have only the required roles, consent and test data. Verify recovery on the same iPhone, app switcher privacy and interrupted uploads before inviting anyone.
 - Use internal testers only. Check export compliance and feedback contact details. Obtain explicit approval for upload and distribution.
