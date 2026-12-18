@@ -1,4 +1,4 @@
-import { google, mobile, redirect } from '../mobile/auth'
+import { google, mobile, nativeAuth, redirect } from '../mobile/auth'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { getPendingInviteCode } from '../lib/connections'
 import { getPendingEnrolCourseId } from '../lib/courseCatalogue'
@@ -22,6 +22,9 @@ const PROFILE_SETTINGS_COLUMNS = 'onboarding_completed_at, first_name, last_name
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
+  // A cached identity may only select an encrypted vault. It is never
+  // installed as a Supabase session or used to grant access to routes.
+  const [localOwner, setLocalOwner] = useState(null)
   const [restoreFailed, setRestoreFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   // null = not yet known, true/false = known. Only re-checked when the
@@ -99,12 +102,21 @@ export function AuthProvider({ children }) {
       }
     }
     if (mobile) {
+      async function lookupOwner() {
+        const { Network } = await import('@capacitor/network')
+        if ((await Network.getStatus()).connected) return
+        const raw = await nativeAuth.storage.getItem(nativeAuth.storageKey)
+        const id = JSON.parse(raw || 'null')?.user?.id
+        if (!cancelled && id) setLocalOwner(id)
+      }
+      lookupOwner().catch(() => {})
       initialiseSession().catch(() => {
         if (!cancelled) setRestoreFailed(true)
       })
     } else initialiseSession()
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (newSession || event === 'SIGNED_OUT') setLocalOwner(null)
       setSession(newSession)
     })
 
@@ -263,6 +275,7 @@ export function AuthProvider({ children }) {
   const value = {
     session,
     user: session?.user ?? null,
+    localOwner,
     loading,
     needsOnboarding,
     needsName,
@@ -314,7 +327,11 @@ export function AuthProvider({ children }) {
         provider: 'google',
         options: { redirectTo: redirectTo ?? `${window.location.origin}/dashboard` },
       }),
-    signOut: () => {
+    signOut: async () => {
+      if (mobile && userId) {
+        const { beforeLogout } = await import('../mobile/offline/vault')
+        if (!(await beforeLogout(userId))) return { error: new Error('Sign out cancelled') }
+      }
       invalidateHeaderCache()
       return supabase.auth.signOut()
     },
@@ -330,7 +347,7 @@ export function AuthProvider({ children }) {
       ),
   }
 
-  if (restoreFailed) {
+  if (restoreFailed && !localOwner) {
     return (
       <main className="min-h-screen bg-paper text-ink p-8 flex flex-col justify-center gap-4">
         <p role="alert">LearnScope could not restore your session. Unlock your device and check your connection.</p>

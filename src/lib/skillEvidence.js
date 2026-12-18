@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient'
 
 import { MAX_EVIDENCE_BYTES } from './evidenceLimits'
 
-export async function uploadEvidenceFiles(userId, skillId, assessmentId, files) {
+export async function uploadEvidenceFiles(userId, skillId, assessmentId, files, offset = 0) {
   const paths = []
   for (let i = 0; i < files.length; i++) {
     const file = files[i]
@@ -10,7 +10,7 @@ export async function uploadEvidenceFiles(userId, skillId, assessmentId, files) 
       throw new Error(`"${file.name}" is too large (max 10MB).`)
     }
     const ext = file.name.split('.').pop()
-    const path = `${userId}/${skillId}/${assessmentId}-${i}.${ext}`
+    const path = `${userId}/${skillId}/${assessmentId}-${offset + i}.${ext}`
     const { error } = await supabase.storage
       .from('skill-evidence')
       .upload(path, file, { upsert: true, contentType: file.type })

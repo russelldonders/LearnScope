@@ -165,6 +165,9 @@ export default function SkillDetail({ skillId, embedded = false }) {
 
   useEffect(() => {
     if (!skill || !requestedAction) return
+    if (import.meta.env.MODE === 'mobile' && requestedAction === 'request-validation' && skill.user_id === user.id) {
+      setExpertValidationOpen(true)
+    }
     if (requestedAction === 'self-assess') setSelfAssessOpen(true)
     if (requestedAction === 'change-target') setTargetOpen(true)
     // From "you're approved as a coach" (0339), to switch coaching on.

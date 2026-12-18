@@ -90,6 +90,7 @@ const OrganisationWorkspace = lazyRoute(() => import('./pages/organisation/Organ
 const PRELOADED_PAGES = [Dashboard, Skills, SkillDetail, Experience, Learning, Activity]
 
 const Device = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/Device')) : null
+const Offline = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/offline/Offline')) : null
 
 function App() {
   return (
@@ -105,6 +106,7 @@ function App() {
         <NavVisibilityProvider>
         <Suspense fallback={<RouteLoading />}>
         {Device && <Device />}
+        {Offline && <Offline />}
         <Routes>
           <Route path="/" element={Device ? <Navigate replace to="/dashboard" /> : <Landing />} />
           <Route path="/lti/session" element={<LtiSession />} />

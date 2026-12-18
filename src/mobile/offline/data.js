@@ -72,6 +72,7 @@ export async function refresh(uid, state) {
   }
   state.lessons = kept
   await verify(uid)
+  state.reviews = (state.reviews || []).filter(r => next.skills.some(s => s.id === r.skill))
   state.snapshot = next
 }
 

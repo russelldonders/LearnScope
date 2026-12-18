@@ -83,3 +83,15 @@ input, textarea, select { font-size: max(16px, 1rem); }
   .notification-panel #notification-drawer-description { display: none; }
   .notification-panel > :is(:first-child, :last-child) { padding-block: .375rem; }
 }
+
+.offline-panel { overflow-wrap: anywhere; }
+.offline-panel button:not(:disabled) { cursor: pointer; }
+.offline-panel button { border: 1px solid var(--color-hairline); border-radius: .7rem; padding: .5rem .75rem; }
+.offline-panel button:disabled { opacity: .6; }
+.offline-panel button[aria-pressed=true] { background: var(--color-moss); color: var(--color-paper); }
+.offline-panel h3 { font-weight: 600; }
+.offline-panel form > label { display: block; }
+.offline-panel form > label :is(input,textarea,select) {
+  display: block; width: 100%; background: var(--color-paper); color: var(--color-ink);
+  border: 1px solid var(--color-hairline); border-radius: .6rem; padding: .65rem; margin-top: .25rem;
+}

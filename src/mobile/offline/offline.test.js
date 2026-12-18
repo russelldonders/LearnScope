@@ -6,7 +6,7 @@ import { enqueue, flush } from './queue'
 import { eligible, version } from './data'
 
 const fake = vi.hoisted(() => ({
-  disk: new Map(), keys: new Map(), user: vi.fn(), manager: vi.fn(), detail: vi.fn(), write: vi.fn(),
+  upload: vi.fn(), attach: vi.fn(), disk: new Map(), keys: new Map(), user: vi.fn(), manager: vi.fn(), detail: vi.fn(), write: vi.fn(),
 }))
 vi.mock('../auth', () => ({ nativeAuth: {
   storageKey: 'stage', storage: {
@@ -26,10 +26,10 @@ vi.mock('@capacitor/filesystem', () => ({
     rmdir: async () => fake.disk.clear(),
   },
 }))
-vi.mock('../../lib/supabaseClient', () => ({ supabase: { auth: { getUser: fake.user } } }))
+vi.mock('../../lib/supabaseClient', () => ({ supabase: { auth: { getUser: fake.user }, storage: { from: () => ({ upload: fake.upload }) } } }))
 vi.mock('../../lib/managerTeams', () => ({
   createManagerTeamSkillAssessment: fake.manager, getManagerTeamSkillDetail: fake.detail,
-  setManagerTeamSkillAssessmentEvidence: vi.fn(),
+  setManagerTeamSkillAssessmentEvidence: fake.attach,
 }))
 
 beforeEach(() => {
@@ -127,4 +127,31 @@ it('allows practice pages and excludes scored or external resources', () => {
   expect(eligible(page('test_question'))).toBe(false)
   expect(eligible({ id: 'a', type: 'lti' })).toBe(false)
   expect(eligible({ id: 'a', type: 'video', video_edit: {}, storage_path: 'edited.mp4' })).toBe(false)
+})
+
+it('sets a private validation reminder only after successful delivery', async () => {
+  const vault = await prepared()
+  await enqueue(vault, { kind: 'activity', skill: 's', title: 'Fitting', review: true })
+  await flush('owner', vault, true, async () => { throw Error('offline') })
+  expect(vault.state.reviews).toBeUndefined()
+  await flush('owner', vault, true, async () => {})
+  expect(vault.state.reviews).toEqual([{ skill: 's', title: 'Fitting' }])
+})
+
+it('resumes an interrupted multi-file observation without replaying the rating or first upload', async () => {
+  const vault = await prepared()
+  const detail = { assessments: [], level: 3 }
+  fake.detail.mockResolvedValue(detail)
+  fake.manager.mockResolvedValue('rating')
+  fake.upload.mockResolvedValueOnce({}).mockResolvedValueOnce({ error: Error('disconnected') }).mockResolvedValue({})
+  await enqueue(vault, { kind: 'observation', skill: 's', member: 'm', version: version(detail) },
+    [new File(['first'], 'photo.jpg'), new File(['second'], 'report.pdf')])
+  await flush('owner', vault)
+  const resumed = await openVault('owner')
+  expect(resumed.state.tasks[0].uploaded).toEqual(['owner/s/rating-0.jpg'])
+  await flush('owner', resumed, true)
+  expect(fake.manager).toHaveBeenCalledTimes(1)
+  expect(fake.upload.mock.calls.map(([path]) => path)).toEqual(['owner/s/rating-0.jpg', 'owner/s/rating-1.pdf', 'owner/s/rating-1.pdf'])
+  expect(fake.attach).toHaveBeenCalledWith('rating', ['owner/s/rating-0.jpg', 'owner/s/rating-1.pdf'])
+  expect(resumed.state.tasks).toEqual([])
 })

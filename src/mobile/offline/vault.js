@@ -44,6 +44,11 @@ export async function authenticate() {
 
 const pointer = uid => nativeAuth.storageKey + '-offline-v1-' + uid
 
+export async function pendingCount(uid) {
+  const head = await nativeAuth.storage.getItem(pointer(uid))
+  return head ? JSON.parse(head).count : 0
+}
+
 // Only the pointer, key and pending count live in Keychain/Keystore.
 // An interrupted write leaves the previous complete manifest reachable.
 export async function openVault(uid, create = false) {

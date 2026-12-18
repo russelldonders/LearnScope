@@ -1,3 +1,4 @@
+import { showOffline } from '../../mobile/offline/events'
 import { useOffline, offlineMessage, savedMessage } from '../../mobile/connectivity'
 import { useEffect, useState } from 'react'
 import PersonAvatar from '../../components/PersonAvatar'
@@ -512,6 +513,8 @@ export function RateSkillDialog({ member, skill, onClose, onRate, onLoadHistory 
         {t('managerTeam.rate.intro', { name: member.name, level: LEVEL_LABELS[skill.level] })}
       </p>
 
+      {import.meta.env.MODE === "mobile" && !offline && <button type="button" className="underline"
+        onClick={() => showOffline({ member: member.id, skill: skill.id, label: member.name + " · " + skill.name })}>Prepare offline observation</button>}
       {!historyLoading && history.length > 0 && (
         <div className="mb-4 pb-4 border-b border-hairline space-y-2">
           <p className="font-mono text-[11px] uppercase tracking-wide text-secondary">{t('managerTeam.rate.pastRatings')}</p>

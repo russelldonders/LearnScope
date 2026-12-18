@@ -73,10 +73,18 @@ async function submit(uid, vault, task) {
     } else throw Error('Unsupported task')
   }
   if (task.files.length) {
-    const files = []
-    for (const ref of task.files) files.push(await vault.file(ref))
+    // Only decrypt one attachment at a time. Preserve its original index
+    // in the object path if the connection drops between files.
+    const paths = task.uploaded ?? []
+    for (let index = paths.length; index < task.files.length; index++) {
+      const file = await vault.file(task.files[index])
+      await verify(uid)
+      const [path] = await uploadEvidenceFiles(uid, skill, task.rating || task.id, [file], index)
+      paths.push(path)
+      task.uploaded = paths
+      await vault.commit()
+    }
     await verify(uid)
-    const paths = await uploadEvidenceFiles(uid, skill, task.rating || task.id, files)
     if (task.rating) await setManagerTeamSkillAssessmentEvidence(task.rating, paths)
     else await result(supabase.from(table).update({ evidence_paths: paths })
       .eq('id', task.id).eq('user_id', uid).select('id').single())
@@ -89,6 +97,10 @@ export async function flush(uid, vault, retry = false, send = submit) {
     if (!valid(state.snapshot) || task.uncertain || (!retry && task.next > Date.now())) continue
     try {
       await send(uid, vault, task)
+      if (task.review) {
+        state.reviews = [...(state.reviews || []).filter(r => r.skill !== task.skill),
+          { skill: task.skill, title: task.title }]
+      }
       state.tasks = state.tasks.filter(t => t.id !== task.id)
     } catch {
       task.attempts = (task.attempts || 0) + 1
