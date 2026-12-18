@@ -4,6 +4,7 @@
 <dict>
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLSchemes</key><array><string>$(MOBILE_SCHEME)</string></array></dict></array>
+    <key>NSFaceIDUsageDescription</key><string>Unlock your saved LearnScope records on this phone.</string>
     <key>NSCameraUsageDescription</key><string>Photograph certificates or record workplace evidence for your assessment.</string>
     <key>NSMicrophoneUsageDescription</key><string>Dictate activity notes or include sound in a workplace evidence video.</string>
     <key>NSSpeechRecognitionUsageDescription</key><string>Turn spoken activity notes into text for your review.</string>
