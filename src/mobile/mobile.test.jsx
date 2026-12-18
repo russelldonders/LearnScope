@@ -1,3 +1,5 @@
+import CaptureFiles from './CaptureFiles'
+import RecordActivityModal from '../components/RecordActivityModal'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
@@ -169,4 +171,33 @@ it('keeps one Apple identifier while separating credentials, local data and call
     expect(callback(url, a.scheme)).toEqual({ code: 'test', path: '/dashboard' })
     expect(callback(url, b.scheme)).toBeNull()
   }
+})
+
+it('hands off camera, video and document selections only within the evidence limit', () => {
+  const onSelect = vi.fn()
+  render(<CaptureFiles onSelect={onSelect} />)
+  const camera = screen.getByLabelText('Photo')
+  expect(camera).toHaveAttribute('capture', 'environment')
+  expect(camera).toHaveAttribute('accept', 'image/*')
+  expect(screen.getByLabelText('Video')).toHaveAttribute('accept', 'video/*')
+  const files = screen.getByLabelText('Files')
+  expect(files).not.toHaveAttribute('capture')
+  const doc = new File(['example'], 'certificate.pdf')
+  fireEvent.change(files, { target: { files: [doc, { size: 10485761 }] } })
+  expect(screen.getByRole('alert')).toBeVisible()
+  expect(onSelect).not.toHaveBeenCalled()
+  fireEvent.change(files, { target: { files: [doc] } })
+  expect(onSelect).toHaveBeenCalledWith([doc])
+})
+
+it('keeps a capture draft editable and allows removal before any save', () => {
+  vi.stubEnv('MODE', 'mobile')
+  const onSave = vi.fn()
+  const draft = { text: 'Installed carpet', files: [new File(['test'], 'room.jpg')] }
+  render(<RecordActivityModal initialDraft={draft} actor={{ name: 'Tester' }} skills={[]} onClose={vi.fn()} onSave={onSave} />)
+  expect(screen.getByDisplayValue(draft.text)).toBeVisible()
+  expect(screen.getByText(/Evidence attached/)).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'evidenceFields.remove room.jpg' }))
+  expect(screen.queryByText(/Evidence attached/)).toBeNull()
+  expect(onSave).not.toHaveBeenCalled()
 })

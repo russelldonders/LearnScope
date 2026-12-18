@@ -30,11 +30,11 @@ function loadPanelPreferences() {
   }
 }
 
-export default function RecordActivityModal({ actor, skills, experiences = [], relatedSkill: fixedSkill, relatedExperience: fixedExperience, onSave, onClose }) {
+export default function RecordActivityModal({ initialDraft, actor, skills, experiences = [], relatedSkill: fixedSkill, relatedExperience: fixedExperience, onSave, onClose }) {
   const { t } = useLanguage()
   const exampleSeed = useExampleSeed()
   const [verbValue, setVerbValue] = useState('experienced')
-  const [activityTitle, setActivityTitle] = useState('')
+  const [activityTitle, setActivityTitle] = useState(initialDraft?.text ?? '')
   const [description, setDescription] = useState('')
   const [date, setDate] = useState(todayDate())
   const [durationHours, setDurationHours] = useState('')
@@ -48,9 +48,9 @@ export default function RecordActivityModal({ actor, skills, experiences = [], r
   const [panelPrefs] = useState(loadPanelPreferences)
   const [showDuration, setShowDuration] = useState(panelPrefs.duration)
   const [showNotes, setShowNotes] = useState(panelPrefs.notes)
-  const [showEvidence, setShowEvidence] = useState(panelPrefs.evidence)
+  const [showEvidence, setShowEvidence] = useState(Boolean(initialDraft?.files.length) || panelPrefs.evidence)
   const [evidenceUrl, setEvidenceUrl] = useState('')
-  const [evidenceFiles, setEvidenceFiles] = useState([])
+  const [evidenceFiles, setEvidenceFiles] = useState(initialDraft?.files ?? [])
 
   useEffect(() => {
     localStorage.setItem(
@@ -106,6 +106,9 @@ export default function RecordActivityModal({ actor, skills, experiences = [], r
       onClose={onClose}
       panelClassName="w-full max-w-lg bg-card border border-hairline rounded-lg p-6 max-h-[90vh] overflow-y-auto overscroll-contain"
     >
+        {initialDraft && evidenceFiles.length > 0 && <p role="status" className="text-sm text-moss mb-2">
+          Evidence attached ({evidenceFiles.length}). Review before saving.
+        </p>}
         <h2 id="record-activity-dialog-title" className="font-display text-2xl text-ink mb-1">{t('modals.recordActivity.title')}</h2>
         <p className="text-sm text-secondary mb-4">
           {fixedExperience

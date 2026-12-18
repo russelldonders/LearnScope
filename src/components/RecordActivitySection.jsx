@@ -16,7 +16,7 @@ const RECENT_LIMIT = 8
 // The form can be opened from outside (the dashboard's quick log offers it),
 // and refreshKey reloads the list after activities were saved elsewhere.
 // onLogAgain(row) hands an activity to the quick log to repeat.
-export default function RecordActivitySection({ formOpen, onFormOpenChange, refreshKey = 0, onSaved, onLogAgain }) {
+export default function RecordActivitySection({ initialDraft, formOpen, onFormOpenChange, refreshKey = 0, onSaved, onLogAgain }) {
   const { user } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()
@@ -185,6 +185,7 @@ export default function RecordActivitySection({ formOpen, onFormOpenChange, refr
 
       {modalOpen && (
         <RecordActivityModal
+          initialDraft={initialDraft}
           actor={{ name: actorName, email: user.email }}
           skills={skills}
           experiences={experiences}

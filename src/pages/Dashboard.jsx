@@ -1,3 +1,4 @@
+import AccessibleDialog from '../components/AccessibleDialog'
 import HomeActions from '../mobile/HomeActions'
 import { useEffect, useState } from 'react'
 import { MoreWaysToProgress, NeedsYourAttention } from '../components/SkillsMomentum'
@@ -26,7 +27,7 @@ import { todayDateString } from '../lib/checkin'
 async function loadCurrentRoleBannerState() {
   const { data } = await supabase
     .rpc('get_my_profile')
-    .select('current_role_banner_dismissed_at, getting_started_hidden_at')
+    .select('current_role_banner_dismissed_at, getting_started_hidden_at' + (import.meta.env.MODE === 'mobile' ? ', first_name' : ''))
     .single()
   return data ?? { current_role_banner_dismissed_at: null, getting_started_hidden_at: null }
 }
@@ -70,6 +71,18 @@ export default function Dashboard() {
   const [activityRefresh, setActivityRefresh] = useState(0)
   const [repeatRequest, setRepeatRequest] = useState(null)
   const location = useLocation()
+  const mobile = import.meta.env.MODE === 'mobile'
+  const capturing = mobile && (location.state?.capture || repeatRequest)
+  const [draft, setDraft] = useState(null)
+  function closeCapture() {
+    setRepeatRequest(null)
+    navigate('/dashboard', { replace: true })
+  }
+  function openEvidence(text, files) {
+    setDraft({ text, files })
+    closeCapture()
+    setFullFormOpen(true)
+  }
 
   useEffect(() => {
     const requestedGoalId = new URLSearchParams(location.search).get('goal')
@@ -176,6 +189,7 @@ export default function Dashboard() {
     await supabase.from('profiles').update({ getting_started_hidden_at: hiddenAt }).eq('id', user.id)
   }
   function focusQuickLog() {
+    if (mobile) return navigate('/dashboard', { state: { capture: true } })
     const box = document.getElementById('quick-log-text')
     box?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     box?.focus({ preventScroll: true })
@@ -204,11 +218,33 @@ export default function Dashboard() {
     <div className="min-h-screen bg-paper">
       <AppHeader />
 
-      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-12">
+      <main id="main-content" tabIndex={-1} className={mobile ? 'max-w-4xl mx-auto px-4 py-5 space-y-6' : 'max-w-4xl mx-auto px-4 py-8 space-y-12'}>
         <h1 className="sr-only">{t('nav.home')}</h1>
 
-        {import.meta.env.MODE === 'mobile' && !loading && (counts.skills > 0 || managerContexts?.length > 0) && (
-          <HomeActions hasSkills={counts.skills > 0} manager={managerContexts?.length > 0} onLog={() => setFullFormOpen(true)} />
+        {mobile && !loading && (
+          <HomeActions
+            firstName={bannerState?.first_name}
+            hasSkills={counts.skills > 0}
+            manager={managerContexts?.length > 0}
+            counts={counts}
+            onLog={() => navigate('/dashboard', { state: { capture: true } })}
+          />
+        )}
+
+        {capturing && !loading && (
+          <AccessibleDialog label="Capture" onClose={closeCapture} closeOnBackdrop={false}
+            overlayClassName="!items-end" panelClassName="w-full max-w-lg max-h-full overflow-y-auto bg-card text-ink rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs uppercase tracking-widest">Capture</span>
+              <button type="button" className="w-11 text-2xl" aria-label="Close" onClick={closeCapture}>×</button>
+            </div>
+            {counts.skills > 0 ? (
+              <QuickActivityLog inDialog user={user} goalItems={goals} onLogged={handleQuickLogged}
+                repeatRequest={repeatRequest} onCapture={openEvidence} />
+            ) : (
+              <Link to="/skills" className="block py-4 text-moss underline">{t('dashboard.gettingStarted.logActivityNeedsSkill')}</Link>
+            )}
+          </AccessibleDialog>
         )}
 
         {/* Anything overdue leads the page; nothing shows when nothing is. */}
@@ -249,7 +285,7 @@ export default function Dashboard() {
             </button>
           </div>
         ) : (
-          <OverviewStrip counts={counts} />
+          !mobile && <OverviewStrip counts={counts} />
         )}
 
         {!loading &&
@@ -282,7 +318,7 @@ export default function Dashboard() {
             </div>
           )}
 
-        {!loading && counts.skills > 0 && (
+        {!loading && counts.skills > 0 && !mobile && (
           <QuickActivityLog
             user={user}
             goalItems={goals}
@@ -295,7 +331,11 @@ export default function Dashboard() {
         {!loading && counts.skills > 0 && (
           <RecordActivitySection
             formOpen={fullFormOpen}
-            onFormOpenChange={setFullFormOpen}
+            initialDraft={draft}
+            onFormOpenChange={open => {
+              if (!open) setDraft(null)
+              setFullFormOpen(open)
+            }}
             refreshKey={activityRefresh}
             onSaved={refreshGoals}
             onLogAgain={(row) => setRepeatRequest({ row, nonce: Date.now() })}

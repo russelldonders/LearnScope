@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import CaptureFiles from '../mobile/CaptureFiles'
 import SkillPickerModal from './SkillPickerModal'
 import AccessibleDialog from './AccessibleDialog'
 import ActivityReflection from './ActivityReflection'
@@ -42,7 +43,7 @@ const RECENT_ROWS = 60
 // are the ones done on it. The activities to check open in a pop-up, unless
 // inDialog: this box is itself already in one (the skill page's quick log).
 // initialText starts the box already written in, e.g. from a suggested activity.
-export default function QuickActivityLog({ user, goalItems, onLogged, onOpenFullForm, repeatRequest = null, focusSkill = null, inDialog = false, initialText = '' }) {
+export default function QuickActivityLog({ user, goalItems, onLogged, onCapture, onOpenFullForm, repeatRequest = null, focusSkill = null, inDialog = false, initialText = '' }) {
   const { t, language } = useLanguage()
   const exampleSeed = useExampleSeed()
   const sectionRef = useRef(null)
@@ -286,6 +287,10 @@ export default function QuickActivityLog({ user, goalItems, onLogged, onOpenFull
           <p role="status" className="text-xs text-secondary">{t('quickLog.voice.listening')}</p>
         )}
       </form>
+
+      {onCapture && !cards.length && !reading && !listening && (
+        <CaptureFiles onSelect={files => onCapture(text, files)} />
+      )}
 
       {question && (
         <p role="status" className="mt-3 rounded-md border border-hairline bg-card px-3 py-2 text-sm text-ink">

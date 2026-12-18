@@ -5,7 +5,8 @@
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLSchemes</key><array><string>$(MOBILE_SCHEME)</string></array></dict></array>
     <key>NSCameraUsageDescription</key><string>Photograph certificates or record workplace evidence for your assessment.</string>
-    <key>NSMicrophoneUsageDescription</key><string>Include sound in a workplace evidence video you record.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Dictate activity notes or include sound in a workplace evidence video.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Turn spoken activity notes into text for your review.</string>
     <key>NSPhotoLibraryUsageDescription</key><string>Choose photos or videos to attach as evidence.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
