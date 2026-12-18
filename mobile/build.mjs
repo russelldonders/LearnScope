@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { copyFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { build } from 'vite'
@@ -25,6 +26,7 @@ await build({
 copyFileSync('mobile/mark.svg', webDir + '/favicon.svg')
 writeFileSync('ios/App/Mobile.xcconfig', [
   'PRODUCT_BUNDLE_IDENTIFIER = ' + appId,
+  process.argv[2] === 'staging' ? 'CODE_SIGN_ENTITLEMENTS = App/Push.entitlements' : '',
   'MOBILE_NAME = ' + appName,
   'MOBILE_SCHEME = ' + scheme,
   '',
@@ -34,6 +36,8 @@ writeFileSync('ios/App/Mobile.xcconfig', [
 function sync(platform, id) {
   writeFileSync('capacitor.config.json', JSON.stringify({
     appId: id, appName, webDir, loggingBehavior: 'none',
+    android: { includePlugins: Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies)
+      .filter(name => name !== '@capacitor/push-notifications') },
     server: { hostname }, ios: { contentInset: 'never' },
   }))
   execFileSync('node_modules/.bin/cap', ['sync', platform], { stdio: 'inherit' })

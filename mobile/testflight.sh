@@ -31,6 +31,10 @@ unset CERT_PASSWORD
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
 printf %s "$PROFILE" | base64 -D > "$work/stage.mobileprovision"
 security cms -D -i "$work/stage.mobileprovision" > "$work/profile.plist"
+if [[ "$(/usr/libexec/PlistBuddy -c "Print :Entitlements:aps-environment" "$work/profile.plist" 2>/dev/null)" != production ]]; then
+  echo "Refresh STAGING_PROFILE_BASE64 with a distribution profile supporting Push Notifications." >&2
+  exit 1
+fi
 uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$work/profile.plist")
 identifier=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$work/profile.plist")
 [[ "$identifier" == "$TEAM_ID.app.learnscope.mobile" ]]

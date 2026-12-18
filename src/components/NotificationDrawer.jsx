@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'
+import PushTest from './PushTest'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AccessibleDialog from './AccessibleDialog'
@@ -61,6 +63,7 @@ export default function NotificationDrawer({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6" aria-live="polite">
+        {Capacitor.getPlatform() === 'ios' && window.location.hostname === 'staging.localhost' && <PushTest />}
         {loading && <p className="py-10 text-center text-sm text-secondary">Loading notifications…</p>}
 
         {!loading && error && (
