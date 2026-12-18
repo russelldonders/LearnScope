@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check certificate import with a synthetic identity
+        run: OPENSSL_BIN="$(brew --prefix openssl@3)/bin/openssl" bash mobile/test-p12.sh
       - name: Verify signing protection before requesting approval
         if: startsWith(github.ref, 'refs/tags/mobile-testflight-') || (github.event_name == 'workflow_dispatch' && inputs.upload)
         env:

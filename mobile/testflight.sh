@@ -17,7 +17,17 @@ security set-keychain-settings -lut 3600 "$keychain"
 security unlock-keychain -p "$password" "$keychain"
 security list-keychains -d user -s "$keychain"
 printf %s "$CERTIFICATE" | base64 -D > "$work/dist.p12"
-security import "$work/dist.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+unset CERTIFICATE
+if ! security import "$work/dist.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign; then
+  echo 'Checking original PKCS12 with OpenSSL before retrying Keychain import.'
+  OPENSSL_BIN="$(brew --prefix openssl@3)/bin/openssl"
+  IMPORT_PASSWORD=$("$OPENSSL_BIN" rand -hex 32)
+  export OPENSSL_BIN IMPORT_PASSWORD
+  bash mobile/prepare-p12.sh "$work/dist.p12" "$work/import.p12"
+  security import "$work/import.p12" -k "$keychain" -P "$IMPORT_PASSWORD" -T /usr/bin/codesign
+  unset IMPORT_PASSWORD
+fi
+unset CERT_PASSWORD
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
 printf %s "$PROFILE" | base64 -D > "$work/stage.mobileprovision"
 security cms -D -i "$work/stage.mobileprovision" > "$work/profile.plist"
@@ -29,7 +39,7 @@ mkdir -p "$profiles"
 cp "$work/stage.mobileprovision" "$profiles/$uuid.mobileprovision"
 mkdir -p "$HOME/.appstoreconnect/private_keys"
 printf %s "$ASC_KEY" | base64 -D > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
-unset CERTIFICATE CERT_PASSWORD PROFILE ASC_KEY
+unset PROFILE ASC_KEY
 # A re-run also needs a fresh number. Apple allows three numeric components.
 number="$((1 + GITHUB_RUN_NUMBER / 100)).$((GITHUB_RUN_NUMBER % 100)).$GITHUB_RUN_ATTEMPT"
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
