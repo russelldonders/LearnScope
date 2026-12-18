@@ -82,7 +82,7 @@ export default function Learning() {
     <div className="min-h-screen bg-paper">
       <AppHeader />
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between mb-8">
+        <div className="device-heading flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between mb-8">
           <div className="max-w-2xl">
             <h1 className="font-display text-3xl sm:text-4xl text-ink text-balance">{t('learning.heading')}</h1>
             <p className="text-secondary mt-2 text-pretty">
@@ -126,7 +126,7 @@ export default function Learning() {
         )}
 
         {shownGroups.map(([key, list]) => (
-          <section key={key} aria-labelledby={`learning-${key}`} className="mb-8">
+          <section key={key} aria-labelledby={`learning-${key}`} className="device-courses mb-8">
             <h2 id={`learning-${key}`} className="font-display text-base text-ink mb-2">{t(`learning.${key}`)}</h2>
             <CourseList courses={list} {...listProps} />
           </section>
@@ -190,7 +190,7 @@ function CourseList({ courses, skillsByCourse, progressByCatalogueId, assignedBy
                   )}
                 </p>
                 {percent != null && !course.completed_date && !course.status && (
-                  <div className="mt-2 flex items-center gap-3 max-w-sm">
+                  <div className="device-progress mt-2 flex items-center gap-3 max-w-sm">
                     <ProgressBar percent={percent} className="flex-1" />
                     <span className="font-mono text-[10px] text-secondary tabular-nums shrink-0">
                       {percent}% {t('learning.percentCompleteSuffix')} · {progress.completed}/{progress.total}

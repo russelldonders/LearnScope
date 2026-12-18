@@ -379,9 +379,11 @@ export default function SkillsSection({ intro = null }) {
 
   return (
     <section>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between mb-8">
+      <div className="device-heading flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div className="max-w-2xl">
-          <h1 className="font-display text-3xl sm:text-4xl text-ink text-balance">{t('skills.heading')}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl text-ink text-balance">{t('skills.heading')}
+            {import.meta.env.MODE === 'mobile' && !loading && !error && <span className="ml-2 text-secondary text-base">({activeSkills.length})</span>}
+          </h1>
           <p className="text-secondary mt-2 text-pretty">
             {t('skills.subheading')}
           </p>

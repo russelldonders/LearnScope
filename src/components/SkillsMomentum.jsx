@@ -238,6 +238,14 @@ export default function SkillsMomentum() {
   const hasFocus = upNext.length > 0 || recentGrowth.length > 0
 
   if (!hasFocus) return null
+  if (import.meta.env.MODE === 'mobile') {
+    return (
+      <details className="mb-4 rounded-xl border border-hairline bg-card px-3 text-ink">
+        <summary className="cursor-pointer py-3 font-medium">{t('dashboard.heading')}</summary>
+        <FocusPanel recommendation={upNext[0]} recentGrowth={recentGrowth[0]} moreGrowth={recentGrowth.slice(1)} />
+      </details>
+    )
+  }
 
   return (
     <div className="mb-10">

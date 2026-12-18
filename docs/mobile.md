@@ -88,3 +88,13 @@ Before rollout, define shared-device policy, re-lock timing and a recovery path 
 The native launcher and splash use mobile/icon.png. The mobile build substitutes mobile/mark.svg for the web favicon in the output directory only. The sign-in warning depends on the staging scheme. Keep the two marks aligned and review small sizes and contrast before release.
 
 The bundled Playwright smoke test exercises keyboard navigation, touch return from password recovery, overflow and axe WCAG A/AA checks on signed-out screens. It uses a mocked native bridge. Component tests simulate offline and partial writes with synthetic accounts. Run the validation command in .github/workflows/mobile.yml and the full web suite before signing.
+
+## Learner navigation and capture checks
+
+On a staging iPhone, open Capture from Skills. Learners without skills should see a link to add one. With a skill, try a typed note, keyboard dictation and Speak where the web view supports speech recognition. Review the proposed activity before saving. Repeat from Home using Log again. Verify that the activity appears only once.
+
+For evidence, enter a short title and choose Photo, Video or Files before submitting the note. Check the title and attachment in the full activity form, remove a file, add another, choose skills and save. Selections live in memory until submission. Closing the form discards them. Use non-sensitive examples and check camera and microphone permission denial. Check the 10 MB per-file limit and retry after losing connectivity.
+
+Verify Home counts, More dismissal and People visibility with learner and manager accounts. Expand the Skills recommendation and compare Learning groups with the web account. Lesson progress alone does not set the course completion date. Verify the profile photo, skills profile, privacy settings, language picker and required name setup with large text in both themes.
+
+For the separate manual push test see [First TestFlight push](../mobile/PUSH.md).

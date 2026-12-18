@@ -29,6 +29,8 @@ export default function Profile() {
   // never for a learner who opened Profile from the menu themselves.
   const routerLocation = useLocation()
   const redirectFrom = routerLocation.state?.from
+  const mobile = import.meta.env.MODE === 'mobile'
+  const [settings, setSettings] = useState(Boolean(redirectFrom))
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -157,10 +159,35 @@ export default function Profile() {
         {loading ? (
           <p className="text-secondary">Loading…</p>
         ) : (
-          <div className="space-y-6">
-            <div className="bg-card border border-hairline rounded-lg p-6">
-              <ProfilePhoto avatarUrl={avatarUrl} onUploaded={setAvatarUrl} />
+          <>
+          {mobile && !redirectFrom && (
+            <div className="mb-5 grid grid-cols-2 rounded-xl border border-hairline bg-card p-1">
+              {[false, true].map(value => (
+                <button key={String(value)} type="button" aria-pressed={settings === value}
+                  className={settings === value ? 'rounded-lg bg-moss text-paper' : 'text-ink'}
+                  onClick={() => setSettings(value)}>
+                  {value ? 'Settings' : t('menu.profile')}
+                </button>
+              ))}
             </div>
+          )}
+          {mobile && !settings && (
+            <section className="rounded-2xl border border-hairline bg-card p-4 text-ink">
+              <ProfilePhoto avatarUrl={avatarUrl} onUploaded={setAvatarUrl} />
+              <h2 className="mt-4 break-words font-display text-2xl">{firstName} {lastName}</h2>
+              <p className="text-secondary">{[location, country].filter(Boolean).join(', ')}</p>
+              <div className="mt-5 divide-y divide-hairline border-t border-hairline">
+                {[[`/skills-profile/${user.id}`, 'Skills profile'], ['/experience', t('nav.experience')],
+                  ['/learning', t('nav.learning')], ['/profile/privacy', t('menu.privacySettings')]].map(([path, label]) => (
+                  <Link key={path} to={path} className="flex justify-between py-4">{label}<span aria-hidden="true">›</span></Link>
+                ))}
+              </div>
+            </section>
+          )}
+          <div hidden={mobile && !settings} className="device-settings space-y-6">
+            {!mobile && <div className="bg-card border border-hairline rounded-lg p-6">
+              <ProfilePhoto avatarUrl={avatarUrl} onUploaded={setAvatarUrl} />
+            </div>}
 
             {accountOwnership && (
               <div className="bg-card border border-gold rounded-lg p-6">
@@ -228,7 +255,13 @@ export default function Profile() {
             <div className="bg-card border border-hairline rounded-lg p-6">
               <h3 className="font-display text-lg text-ink mb-1">{t('profile.language.title')}</h3>
               <p className="text-sm text-secondary mb-4">{t('profile.language.description')}</p>
-              <div
+              {mobile ? (
+                <select className="w-full rounded-lg bg-paper text-ink border border-hairline px-3"
+                  aria-label={t('profile.language.title')} value={interfaceLanguage}
+                  onChange={event => setInterfaceLanguage(event.target.value)}>
+                  {INTERFACE_LANGUAGES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              ) : <div
                 className="max-w-full inline-flex rounded-md border border-hairline overflow-x-auto scrollbar-hide"
                 role="group"
                 aria-label={t('profile.language.title')}
@@ -248,7 +281,7 @@ export default function Profile() {
                     {label}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             <form
@@ -413,6 +446,7 @@ export default function Profile() {
               {deleteError && <p className="text-sm text-red-700 mt-3">{deleteError}</p>}
             </div>
           </div>
+          </>
         )}
       </main>
     </div>
