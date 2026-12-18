@@ -12,6 +12,12 @@ assert.equal(config.appId, 'app.learnscope.mobile')
 assert.equal(config.appName, 'LearnScope')
 assert.equal(config.server.hostname, 'staging.localhost')
 assert.ok(!config.server.url)
+for (const plugin of ['SecureStorage', 'FilesystemPlugin', 'BiometricAuthNative']) {
+  assert.ok(config.packageClassList.includes(plugin), 'Missing offline plugin ' + plugin)
+}
+const manifest = join(root, 'PrivacyInfo.xcprivacy')
+const privacy = bundle ? execFileSync('plutil', ['-convert', 'xml1', '-o', '-', manifest]) : readFileSync(manifest)
+assert.ok(privacy.includes('C617.1'), 'Missing file timestamp disclosure')
 const assets = join(root, 'public/assets')
 const chunks = readdirSync(assets).filter(f => f.endsWith('.js')).map(f => readFileSync(join(assets, f), 'utf8'))
 for (const marker of ['https://ussqcmfxbbtncjvepuyn.supabase.co', 'learnscope-staging-ussqcmfxbbtncjvepuyn-auth', 'app.learnscope.staging']) {
@@ -24,6 +30,7 @@ if (process.env.LEARNSCOPE_SIGNING === 'true') {
 }
 if (bundle) {
   const plist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', join(root, 'Info.plist')]))
+  assert.ok(plist.NSFaceIDUsageDescription)
   assert.equal(plist.CFBundleIdentifier, config.appId)
   assert.equal(plist.CFBundleDisplayName, config.appName)
   assert.deepEqual(plist.CFBundleURLTypes.flatMap(entry => entry.CFBundleURLSchemes), ['app.learnscope.staging'])
