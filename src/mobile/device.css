@@ -73,3 +73,13 @@ input, textarea, select { font-size: max(16px, 1rem); }
 .device-progress { flex-wrap: wrap; gap: .4rem; }
 .device-progress > :first-child { min-width: 4rem; }
 .device-progress > span { font-size: .75rem; flex-shrink: 1; }
+
+/* The full-bleed drawer resets overlay padding. Inset its contents instead. */
+.notification-panel {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+@media (max-height: 480px) {
+  .notification-panel #notification-drawer-description { display: none; }
+  .notification-panel > :is(:first-child, :last-child) { padding-block: .375rem; }
+}

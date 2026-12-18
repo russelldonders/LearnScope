@@ -1,5 +1,6 @@
 // Render the bundled app without a server, credentials or network access.
 // Stub only the empty device and plugin bridge. Hardware QA is still required.
+import { checkDrawer } from './drawer-smoke.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { chromium } from '@playwright/test'
 import { strict as assert } from 'node:assert'
@@ -7,6 +8,7 @@ import { existsSync } from 'node:fs'
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
+  await checkDrawer(browser)
   for (const [width, colorScheme] of [[320, 'light'], [390, 'dark'], [430, 'light']]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, colorScheme })
     const page = await context.newPage()

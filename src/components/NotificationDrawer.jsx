@@ -13,6 +13,7 @@ export default function NotificationDrawer({
   onRetry,
   onDismiss,
 }) {
+  const mobile = import.meta.env.MODE === 'mobile'
   const [dismissingId, setDismissingId] = useState(null)
   const [dismissError, setDismissError] = useState(null)
   const [showAll, setShowAll] = useState(false)
@@ -37,9 +38,9 @@ export default function NotificationDrawer({
       describedBy="notification-drawer-description"
       onClose={onClose}
       overlayClassName="!items-stretch !justify-end !p-0"
-      panelClassName="flex h-full w-full max-w-md flex-col bg-card shadow-2xl"
+      panelClassName="notification-panel flex h-full w-full max-w-md flex-col bg-card shadow-2xl"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-5 sm:px-6">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-hairline px-5 py-5 sm:px-6">
         <div className="min-w-0">
           <h2 id="notification-drawer-title" className="font-display text-2xl text-ink text-balance">
             Notifications
@@ -87,7 +88,7 @@ export default function NotificationDrawer({
             {visibleItems.map((item) => (
               <li key={item.id} className="py-4 first:pt-0">
                 <article className="min-w-0">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex shrink-0 items-start justify-between gap-4">
                     <h3 className="min-w-0 break-words font-medium text-ink">{item.title}</h3>
                     {item.occurredAt && (
                       <time
@@ -135,15 +136,23 @@ export default function NotificationDrawer({
         )}
       </div>
 
-      {hiddenCount > 0 && (
-        <div className="border-t border-hairline bg-card px-5 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="flex min-h-11 w-full items-center justify-center rounded-lg border border-hairline px-4 py-2.5 text-sm font-medium text-ink hover:border-moss"
-          >
-            View all {items.length} actions
-          </button>
+      {(mobile || hiddenCount > 0) && (
+        <div className="flex shrink-0 gap-2 border-t border-hairline bg-card px-5 py-4 sm:px-6">
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="min-h-11 flex-1 rounded-lg border border-hairline px-4 py-2.5 text-sm font-medium text-ink hover:border-moss"
+            >
+              View all {items.length} actions
+            </button>
+          )}
+          {mobile && (
+            <button type="button" onClick={onClose}
+              className="ml-auto min-h-11 rounded-lg bg-moss px-5 py-2 text-sm font-medium text-paper">
+              Done
+            </button>
+          )}
         </div>
       )}
     </AccessibleDialog>
