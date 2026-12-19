@@ -56,7 +56,7 @@ export default function Device() {
     }
   }, [])
   return <>
-    {offline && <div className="device-message" role="status">Offline. Standard forms are not queued. Use the offline workspace to save work.</div>}
+    {offline && <div className="device-message" role="status">Offline. Standard forms are not queued. {import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled' && 'Use the offline workspace to save work.'}</div>}
     {failed && <div className="device-message" role="alert">Link expired or invalid. Try again on this phone. <button onClick={() => setFailed(false)}>Dismiss</button></div>}
   </>
 }

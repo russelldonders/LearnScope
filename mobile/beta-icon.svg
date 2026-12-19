@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>LearnScope Beta</title>
+  <rect width="1024" height="1024" fill="#4a6741"/>
+  <g fill="#eef0e7">
+    <rect x="304" y="146" width="137" height="526" rx="24"/>
+    <rect x="304" y="535" width="431" height="137" rx="24"/>
+    <circle cx="647" cy="266" r="85"/>
+  </g>
+  <rect x="227" y="733" width="570" height="173" rx="86" fill="#def4bd"/>
+  <g transform="translate(305 774)" stroke="#223422" stroke-width="18" fill="none" stroke-linejoin="round">
+    <path d="M10 1H51Q92 1 74 34Q68 45 49 45H10M49 45Q86 45 80 73Q76 90 51 90H10V1"/>
+    <path d="M189 1H124V90H189M124 45H179"/>
+    <path d="M216 1H304M260 1V99"/>
+    <path d="M328 96L367 1H373L412 96M340 68H400"/>
+  </g>
+</svg>

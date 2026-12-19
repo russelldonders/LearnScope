@@ -109,7 +109,7 @@ export function AuthProvider({ children }) {
         const id = JSON.parse(raw || 'null')?.user?.id
         if (!cancelled && id) setLocalOwner(id)
       }
-      lookupOwner().catch(() => {})
+      if (import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled') lookupOwner().catch(() => {})
       initialiseSession().catch(() => {
         if (!cancelled) setRestoreFailed(true)
       })
@@ -328,7 +328,7 @@ export function AuthProvider({ children }) {
         options: { redirectTo: redirectTo ?? `${window.location.origin}/dashboard` },
       }),
     signOut: async () => {
-      if (mobile && userId) {
+      if (mobile && userId && import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled') {
         const { beforeLogout } = await import('../mobile/offline/vault')
         if (!(await beforeLogout(userId))) return { error: new Error('Sign out cancelled') }
       }

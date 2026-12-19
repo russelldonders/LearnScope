@@ -143,7 +143,7 @@ export default function Login() {
       style={orgBrandStyle(branding)}
     >
       <div className="w-full max-w-sm bg-[var(--org-background,var(--color-card))] border border-hairline rounded-lg p-8">
-        {import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.staging' && (
+        {import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile.staging' && (
           <p className="mb-3 font-mono uppercase tracking-wide text-xs text-secondary">Staging · Test accounts only</p>
         )}
         <h1>

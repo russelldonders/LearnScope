@@ -36,7 +36,7 @@ export default function Tabs({ links }) {
   return <>
     <nav className="device-tabs">
       {links.filter(link => icons[link.to] && link.to !== '/learning').map(tab)}
-      <Link to="/dashboard" onClick={event => { if (offline) { event.preventDefault(); showOffline() } }} state={{ capture: true }} className="device-capture">
+      <Link to="/dashboard" onClick={event => { if (offline && import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled') { event.preventDefault(); showOffline() } }} state={{ capture: true }} className="device-capture">
         <span aria-hidden="true">+</span>Capture
       </Link>
       {links.filter(link => link.to === '/learning').map(tab)}
@@ -55,7 +55,7 @@ export default function Tabs({ links }) {
         <button type="button" aria-label="Close" className="w-11 text-2xl" onClick={() => setOpen(false)}>×</button>
       </div>
       <div id="device-more">{more.map(tab)}</div>
-      <button className="w-full border-t border-hairline py-3 text-left" onClick={() => { setOpen(false); showOffline() }}>Offline workspace</button>
+      {import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled' && <button className="w-full border-t border-hairline py-3 text-left" onClick={() => { setOpen(false); showOffline() }}>Offline workspace</button>}
     </AccessibleDialog>}
   </>
 }

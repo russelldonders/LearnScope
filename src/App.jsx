@@ -90,7 +90,7 @@ const OrganisationWorkspace = lazyRoute(() => import('./pages/organisation/Organ
 const PRELOADED_PAGES = [Dashboard, Skills, SkillDetail, Experience, Learning, Activity]
 
 const Device = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/Device')) : null
-const Offline = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/offline/Offline')) : null
+const Offline = import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled' ? lazyRoute(() => import('./mobile/offline/Offline')) : null
 
 function App() {
   return (

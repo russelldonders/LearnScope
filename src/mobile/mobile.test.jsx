@@ -46,7 +46,7 @@ it('locks staging to its project and rejects privileged or unrelated keys', () =
 })
 
 it('accepts a single PKCE code only for known scheme, host and routes', () => {
-  const scheme = 'app.learnscope.staging'
+  const scheme = 'app.learnscope.mobile.staging'
   const prefix = scheme + '://auth/callback/'
   expect(callback(prefix + 'welcome?invite=a&code=abc&next=bad', scheme)).toEqual({ path: '/welcome?invite=a', code: 'abc' })
   for (const url of ['https://auth/callback/profile?code=x', scheme + '://evil/callback/profile?code=x',
@@ -106,14 +106,14 @@ function CurrentPath() {
 }
 
 it('exchanges a recovery code once, rejects foreign links and follows app lifecycle', async () => {
-  vi.stubEnv('VITE_MOBILE_SCHEME', 'app.learnscope.staging')
+  vi.stubEnv('VITE_MOBILE_SCHEME', 'app.learnscope.mobile.staging')
   mocks.exchange.mockResolvedValue({ error: null })
   render(<MemoryRouter><Device /><CurrentPath /></MemoryRouter>)
   const { appUrlOpen, appStateChange } = mocks.listeners
   await act(() => appUrlOpen({ url: 'app.learnscope.mobile://auth/callback/dashboard?code=bad' }))
   expect(screen.getByRole('alert')).toBeInTheDocument()
   expect(mocks.exchange).not.toHaveBeenCalled()
-  const event = { url: 'app.learnscope.staging://auth/callback/reset-password?code=good' }
+  const event = { url: 'app.learnscope.mobile.staging://auth/callback/reset-password?code=good' }
   await act(() => appUrlOpen(event))
   await act(() => appUrlOpen(event))
   expect(mocks.exchange).toHaveBeenCalledExactlyOnceWith('good')
@@ -156,13 +156,14 @@ it('does not fall back to browser storage when device storage is locked', async 
   expect(sessionStorage.getItem('test-device-session')).toBeNull()
 })
 
-it('keeps one Apple identifier while separating credentials, local data and callbacks', () => {
+it('separates Apple identifiers and isolates credentials, local data and callbacks', () => {
   const env = { MOBILE_PUBLIC_KEY: 'sb_publishable_01234567890123456789' }
   const stage = settings({ ...env, MOBILE_WEB_ORIGIN: 'https://staging.example.org' }, 'staging')
-  const release = settings({ ...env, MOBILE_WEB_ORIGIN: 'https://example.org', PRODUCTION_PROJECT_REF: 'abcdefghijklmnopqrst' }, 'production')
-  expect(stage.appId).toBe('app.learnscope.mobile')
-  expect(stage.appId).toBe(release.appId)
-  expect(stage.appName).toBe('LearnScope')
+  const release = settings({ ...env, MOBILE_WEB_ORIGIN: 'https://example.org', PRODUCTION_PROJECT_REF: 'bcdefghijklmnopqrstu' }, 'production')
+  expect(release.appId).toBe('app.learnscope.mobile')
+  expect(stage.appId).toBe('app.learnscope.mobile.staging')
+  expect(stage.icon).not.toBe(release.icon)
+  expect(stage.appName).toBe('LearnScope Beta')
   expect(stage.hostname).not.toBe(release.hostname)
   expect(stage.storageKey).not.toBe(release.storageKey)
   expect(stage.url).not.toBe(release.url)
@@ -200,4 +201,14 @@ it('keeps a capture draft editable and allows removal before any save', () => {
   fireEvent.click(screen.getByRole('button', { name: 'evidenceFields.remove room.jpg' }))
   expect(screen.queryByText(/Evidence attached/)).toBeNull()
   expect(onSave).not.toHaveBeenCalled()
+})
+
+it('rejects staged endpoints, mismatched builds and privileged production inputs', () => {
+  const env = { MOBILE_TARGET: 'production', PRODUCTION_PROJECT_REF: 'bcdefghijklmnopqrstu',
+    MOBILE_PUBLIC_KEY: 'sb_publishable_01234567890123456789', MOBILE_WEB_ORIGIN: 'https://live.example.org' }
+  for (const patch of [{ PRODUCTION_PROJECT_REF: staging }, { MOBILE_WEB_ORIGIN: 'https://staging.example.org' },
+    { MOBILE_TARGET: 'staging' }, { MOBILE_WEB_ORIGIN: 'https://preview.example.org' },
+    { MOBILE_PUBLIC_KEY: 'sb_secret_xxxxxxxxxxxxxxxxxxxxxxxxxxx' }]) {
+    expect(() => settings({ ...env, ...patch }, 'production')).toThrow()
+  }
 })
