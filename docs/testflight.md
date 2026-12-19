@@ -25,6 +25,6 @@ Changes are not queued offline. Closing the form or app can lose unsaved work. F
 
 ## Release owner checklist
 
-- Verify bundle app.learnscope.mobile, callback scheme app.learnscope.staging, the staging account banner and the moss LearnScope mark. The beta replaces any installed App Store version.
+- Verify bundle and scheme app.learnscope.mobile.staging, the staging banner and the Beta badge. Confirm the existing LearnScope app remains installed.
 - Confirm that staged accounts have only the required roles, consent and test data. Verify recovery on the same iPhone, app switcher privacy and interrupted uploads before inviting anyone.
 - Use internal testers only. Check export compliance and feedback contact details. Obtain explicit approval for upload and distribution.

@@ -1,12 +1,12 @@
 # LearnScope on your iPhone
 
-Use one Apple record for the internal TestFlight beta and eventual public release. The first beta uses staging only. You need your active Apple Developer membership, an iPhone, a trusted Windows or Linux computer for signing setup, and repository administrator access. GitHub supplies the Mac. Do not send passwords, tokens, private files or their Base64 values through chat, email or online converters.
+This is the staging-only Beta setup. Existing users should start with the [two-app migration guide](dual-testflight.md). You need your active Apple Developer membership, an iPhone, a trusted Windows or Linux computer for signing setup, and repository administrator access. GitHub supplies the Mac. Do not send passwords, tokens, private files or their Base64 values through chat, email or online converters.
 
-## 1. Register the permanent identity
+## 1. Register the Beta identity
 
 1. Sign in to [Apple Developer](https://developer.apple.com/account/). Select the correct membership, review outstanding agreements and record the **Team ID** under Membership details.
-2. Open [Identifiers](https://developer.apple.com/account/resources/identifiers/list). If the exact identifier already exists under your team, reuse it. Otherwise select **+ → App IDs → App → Continue**. Set Description to **LearnScope**, choose **Explicit**, and enter **app.learnscope.mobile**. Leave optional capabilities at defaults. Continue and register. If unavailable, stop before creating a record and report the conflict.
-3. Open [App Store Connect → Apps](https://appstoreconnect.apple.com/apps). Choose **+ → New App**. Select iOS, name **LearnScope**, primary language **English (UK)** if appropriate, Bundle ID **app.learnscope.mobile**, SKU **LEARNSCOPE-IOS-001** and Full Access for your individual account. Create the app. An available alternative display name is fine if needed. Keep the identifier unchanged. Skip creation if you already have this record. If you created an earlier staging-only record, leave it alone. Do not upload to that record or delete it.
+2. Open [Identifiers](https://developer.apple.com/account/resources/identifiers/list). If the exact identifier already exists under your team, reuse it. Otherwise select **+ → App IDs → App → Continue**. Set Description to **LearnScope Beta**, choose **Explicit**, and enter **app.learnscope.mobile.staging**. Enable Push Notifications. Continue and register. If unavailable, stop before creating a record and report the conflict.
+3. Open [App Store Connect → Apps](https://appstoreconnect.apple.com/apps). Choose **+ → New App**. Select iOS, name **LearnScope Beta**, primary language **English (UK)** if appropriate, Bundle ID **app.learnscope.mobile.staging**, SKU **LEARNSCOPE-BETA-IOS-001** and Full Access for your individual account. Create the app. An available alternative display name is fine if needed. Keep the identifier unchanged. Skip creation if you already have this record. Keep the original LearnScope listing for live builds.
 4. In [Users and Access](https://appstoreconnect.apple.com/access/users) choose **Integrations → App Store Connect API**. As Account Holder, request API access if prompted. Approval may take time. Under **Team Keys**, create a dedicated key named **LearnScope TestFlight** with the **Developer** role for binary upload. This workflow uses a team key with an issuer ID. Team keys can apply across the account. Record **Key ID** and **Issuer ID**. Download the .p8 once and keep an encrypted backup. Never share your Apple password or verification codes.
 
 ## 2. Make an Apple Distribution signing certificate
@@ -39,7 +39,7 @@ Check the certificate subject and expiry. Supply the private-key passphrase and 
 
 ## 3. Make the distribution profile
 
-Open [Profiles](https://developer.apple.com/account/resources/profiles/list). Select **+ → Distribution → App Store Connect** (sometimes labelled App Store). Select **app.learnscope.mobile** and the same Apple Distribution certificate. Name the profile **LearnScope App Store**, generate and download it. No device UDID is needed. Save it as **LearnScope.mobileprovision** in the signing folder. Move the downloaded API key into the same private folder as **AuthKey.p8**. Renaming the local copy is fine. Do not modify its contents.
+Open [Profiles](https://developer.apple.com/account/resources/profiles/list). Select **+ → Distribution → App Store Connect** (sometimes labelled App Store). Select **app.learnscope.mobile.staging** and the same Apple Distribution certificate. Name the profile **LearnScope Beta App Store**, generate and download it. No device UDID is needed. Save it as **LearnScopeBeta.mobileprovision** in the signing folder. Move the downloaded API key into the same private folder as **AuthKey.p8**. Renaming the local copy is fine. Do not modify its contents.
 
 ## 4. Connect staging and store credentials
 
@@ -63,10 +63,10 @@ Under **Environment secrets**, add two values directly in GitHub.
 | MOBILE_PUBLIC_KEY | Staging Supabase publishable key or matching legacy anon key. Find it in [staging API keys](https://supabase.com/dashboard/project/ussqcmfxbbtncjvepuyn/settings/api-keys). Never use a secret or service-role key. |
 | DISTRIBUTION_P12_PASSWORD | The .p12 export password from section 2 |
 
-In [staging Auth URL Configuration](https://supabase.com/dashboard/project/ussqcmfxbbtncjvepuyn/auth/url-configuration), keep the exact redirect below, including both asterisks. Leave the Site URL and existing web redirects unchanged. The callback intentionally differs from the Apple bundle identifier.
+In [staging Auth URL Configuration](https://supabase.com/dashboard/project/ussqcmfxbbtncjvepuyn/auth/url-configuration), keep the exact redirect below, including both asterisks. Leave the Site URL and existing web redirects unchanged. The callback matches the new Beta identifier.
 
 ```text
-app.learnscope.staging://auth/callback/**
+app.learnscope.mobile.staging://auth/callback/**
 ```
 
 Add the remaining three environment secrets from the signing folder. Sign in through the official GitHub CLI browser flow. Verify that the intended account and repository are selected. If these secret names already exist, check with the owner before replacing them.
@@ -77,7 +77,7 @@ gh auth login --hostname github.com --web
 gh auth status
 repo=russelldonders/LearnScope
 gh secret list --repo "$repo" --env ios-staging
-ls -l distribution.p12 LearnScope.mobileprovision AuthKey.p8
+ls -l distribution.p12 LearnScopeBeta.mobileprovision AuthKey.p8
 ```
 
 Confirm all three files exist and are nonempty. The following commands encode the files locally and send them directly to the protected GitHub environment. Stop on any error. No private value should appear in the terminal.
@@ -91,13 +91,13 @@ put_signing_file() {
   printf '%s' "$encoded" | gh secret set "$2" --repo "$repo" --env ios-staging
 }
 put_signing_file distribution.p12 DISTRIBUTION_P12_BASE64
-put_signing_file LearnScope.mobileprovision STAGING_PROFILE_BASE64
+put_signing_file LearnScopeBeta.mobileprovision BETA_PROFILE_BASE64
 put_signing_file AuthKey.p8 ASC_PRIVATE_KEY_BASE64
 gh secret list --repo "$repo" --env ios-staging
 gh variable list --repo "$repo" --env ios-staging --json name
 ```
 
-You should see **five secret names and four variable names**. STAGING_PROFILE_BASE64 is the workflow setting for the beta. Its contents must be the permanent **app.learnscope.mobile** profile. Securely back up the signing folder and passphrases separately. Keep it out of source control.
+You should see **five secret names and four variable names**. BETA_PROFILE_BASE64 is the workflow setting for the beta. Its contents must be the Beta **app.learnscope.mobile.staging** profile. Securely back up the signing folder and passphrases separately. Keep it out of source control.
 
 ## 5. Approve a single internal upload
 
@@ -108,11 +108,9 @@ Open [Actions](https://github.com/russelldonders/LearnScope/actions) and select 
 ## 6. Install on iPhone
 
 1. Install [TestFlight](https://apps.apple.com/app/testflight/id899247664) from the App Store.
-2. After Apple processes the upload, open **App Store Connect → Apps → LearnScope → TestFlight**. Answer any export compliance questions accurately. Add an internal testing group, select the build and add your own App Store Connect account as an internal tester.
+2. After Apple processes the upload, open **App Store Connect → Apps → LearnScope Beta → TestFlight**. Answer any export compliance questions accurately. Add an internal testing group, select the build and add your own App Store Connect account as an internal tester.
 3. Open the invitation on your iPhone, accept and tap **Install**. Look for the staging banner on the LearnScope sign-in screen. Use a pre-confirmed staging account and synthetic evidence. See [What to test](testflight.md). TestFlight builds expire after 90 days.
 
-## Eventual public release
+## Live builds
 
-The beta and public build replace each other on one device. Sign out before switching builds. Separate WebView origins and project-specific Keychain names prevent ordinary cross-environment session reuse. They share the same app sandbox. Test both upgrade directions on a physical device.
-
-Do not submit this staging binary for review. A later production build needs separate approval, verified production configuration, the production callback, a new build number and a distribution workflow permitting review. Reuse the same Apple record. Complete the privacy, review, account deletion, sign-in and licensing checks in the [mobile guide](mobile.md). An individual membership normally shows your legal name as seller.
+Use the [two-app guide](dual-testflight.md). Keep Beta separate. A public release still requires separate approval, an App Store distribution workflow and the applicable privacy, account deletion, licensing and review checks.

@@ -1,6 +1,6 @@
 # First TestFlight push
 
-Enable Push Notifications on Apple identifier app.learnscope.mobile. Create a new App Store Connect distribution profile for that identifier with the existing distribution certificate. Replace STAGING_PROFILE_BASE64 in the ios-staging GitHub environment with the base64 profile. Keep the old profile for rollback. Run the staging TestFlight workflow only after approval.
+Enable Push Notifications on Apple identifier app.learnscope.mobile.staging. Create a new App Store Connect distribution profile for that identifier with the existing distribution certificate. Replace BETA_PROFILE_BASE64 in the ios-staging GitHub environment with the base64 profile. Keep the old profile for rollback. Run the staging TestFlight workflow only after approval.
 
 Install the update, open the bell and tap Enable test notifications. Allow the prompt. Copy the current token only to Apple's Push Notifications Console. This staging-only test displays it temporarily and does not store it on the backend.
 

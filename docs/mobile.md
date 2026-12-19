@@ -18,8 +18,8 @@ Use Node 24 and npm ci. Start with feature/mobile-app. No local Mac is required 
 | Input | Staging | Production preparation only |
 | --- | --- | --- |
 | Command | npm run mobile:staging | npm run mobile:production |
-| Apple bundle ID | app.learnscope.mobile | app.learnscope.mobile |
-| Callback scheme and Android ID | app.learnscope.staging | app.learnscope.mobile |
+| Apple bundle ID | app.learnscope.mobile.staging | app.learnscope.mobile |
+| Callback scheme and Android ID | app.learnscope.mobile.staging | app.learnscope.mobile |
 | WebView host | staging.localhost | localhost |
 | Supabase project | ussqcmfxbbtncjvepuyn | PRODUCTION_PROJECT_REF, a different project |
 | MOBILE_PUBLIC_KEY | Staging publishable key or project-matched legacy anon JWT | Corresponding production public key |
@@ -27,7 +27,7 @@ Use Node 24 and npm ci. Start with feature/mobile-app. No local Mac is required 
 
 Confirm the preview actually uses the staging project and is accessible from the phone without a Vercel bypass token. This host receives authenticated JSON requests. Review its ownership and deployment settings before approving any run. The hostname check alone cannot establish trust. Opaque publishable keys cannot be matched to a project offline. Never supply a service-role JWT, secret key or privileged server environment. Use staging-only accounts and synthetic evidence.
 
-The Apple ID stays fixed when changing backends. Both builds use the same app container. They cannot be installed side by side. Separate local origins isolate Web Storage. The Supabase storage key includes the environment and project for both sessions and PKCE verifiers. This is logical isolation, not separate Keychain access groups. Switching back may restore an earlier session. Sign out before changing builds and check both directions on hardware. OAuth browser cookies and OS permissions can persist.
+The two apps have separate bundle identifiers, app containers, WebView origins and project-specific session keys. For migration from the old staging build on the permanent identifier follow [the two-app guide](dual-testflight.md).
 
 The script builds mobile-dist, writes capacitor.config.json and ios/App/Mobile.xcconfig and syncs both platforms. These outputs are ignored. Rebuild when changing targets and before opening a native IDE. Use the npm scripts for sync. A standalone cap sync would copy the last iOS config to Android. Keep native source edits under ios and android. Run npm run dev for the web UI. A web browser cannot use the device vault. Use npm run build for the unchanged web target. No server.url is configured. All application JS is bundled. Ordinary page-based tests, course media and assessment forms use shared code. SCORM, xAPI, cmi5 and LTI launches in CourseLearn use a separate browser login. Verify standalone skill packages, downloads, third-party integrations, cross-origin media and export formats separately. The HTTP adapter supports JSON API calls, not binary API responses or multipart API uploads. Supabase Storage stays on the standard client.
 
@@ -35,18 +35,18 @@ The script builds mobile-dist, writes capacitor.config.json and ios/App/Mobile.x
 
 Run these commands from a trusted computer with Node 24. The default mode checks the settings without writing. Review the script before granting access. Keep administrator tokens out of the repository, CI, chat and the app.
 
-* With GitHub CLI authenticated as a repository administrator, use `node mobile/staging.mjs github --apply`. This creates ios-staging only if absent, requires russelldonders to approve, disables administrator bypass and restricts deployments to the mobile branch and TestFlight tags. Self-review is permitted for the individual account. Existing environments are checked without changing them. Correct incomplete settings manually, then run `node mobile/staging.mjs github --check`. Verify the bypass checkbox in GitHub if its API omits that field. The upload workflow checks protections before it requests environment secrets.
+* With GitHub CLI authenticated as a repository administrator, use `node mobile/staging.mjs github --apply`. This creates ios-staging only if absent, requires russelldonders to approve, disables administrator bypass and restricts deployments to the mobile branch and TestFlight tags. Self-review is permitted for the individual account. Existing environments are checked without changing them. Correct incomplete settings manually, then run `node mobile/staging.mjs github --check`. The check fails closed when the API omits the bypass flag. The upload workflow checks protections before it requests environment secrets.
 * With a Supabase management token provided only through the local SUPABASE_ACCESS_TOKEN environment variable, use `node mobile/staging.mjs supabase --apply`. The script reads the staging Auth redirect list twice to detect concurrent edits, appends the callback if absent and verifies the result. Avoid simultaneous dashboard edits. Clear the token from the shell after use. The dashboard method below avoids creating a management token.
 
 ## Staging auth setup
 
-In the **staging** Supabase Authentication URL settings add the redirect pattern `app.learnscope.staging://auth/callback/**` only. Leave the site URL and existing web redirects alone. Preserve the existing Google provider and its Supabase HTTPS callback. Test dashboard, welcome, profile and reset-password returns, plus pending invitations and enrolment. Complete confirmation and recovery on the initiating device. PKCE verifiers live there. Use a pre-confirmed staging learner for the first smoke test.
+In the **staging** Supabase Authentication URL settings add the redirect pattern `app.learnscope.mobile.staging://auth/callback/**` only. Leave the site URL and existing web redirects alone. Preserve the existing Google provider and its Supabase HTTPS callback. Test dashboard, welcome, profile and reset-password returns, plus pending invitations and enrolment. Complete confirmation and recovery on the initiating device. PKCE verifiers live there. Use a pre-confirmed staging learner for the first smoke test.
 
 Mobile uses Supabase PKCE with automatic URL parsing disabled. The OS delivers links to the App plugin. The handler accepts a single code on known routes and forwards only invite/enrol parameters on welcome. Browser sign-in uses the Capacitor Browser plugin. Password sign-in, refresh, expiry and logout use the existing auth listener and client. Sessions and verifiers use device secure storage with no plaintext fallback. iOS uses an unlocked, device-only Keychain entry with synchronization disabled. Explicitly sign out before transferring a device. Keychain entries may survive reinstall.
 
 ## No-Mac TestFlight setup
 
-Follow the [Apple registration, signing and installation guide](iphone-setup.md). The iOS workflow uses one app record. It checks the compiled identifier, callback scheme, WebView hostname and staging bundle markers before upload. Keep the staging Supabase redirect unchanged.
+Follow [the two-app migration guide](dual-testflight.md) and [Beta signing instructions](iphone-setup.md). Live signing has its own workflow and protected environment.
 
 ## Verification and maintenance
 
