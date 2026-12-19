@@ -68,10 +68,12 @@ jobs:
           MOBILE_WEB_ORIGIN: ${{ vars.MOBILE_WEB_ORIGIN }}
       - run: bash mobile/testflight.sh
         env:
+          MOBILE_TARGET: staging
+          MOBILE_WEB_ORIGIN: ${{ vars.MOBILE_WEB_ORIGIN }}
           TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           CERTIFICATE: ${{ secrets.DISTRIBUTION_P12_BASE64 }}
           CERT_PASSWORD: ${{ secrets.DISTRIBUTION_P12_PASSWORD }}
-          PROFILE: ${{ secrets.STAGING_PROFILE_BASE64 }}
+          PROFILE: ${{ secrets.BETA_PROFILE_BASE64 }}
           ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
           ASC_ISSUER: ${{ vars.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}

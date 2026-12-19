@@ -3,6 +3,7 @@
 set -euo pipefail
 umask 077
 [[ "${GITHUB_ACTIONS:-}" == true && "$(uname)" == Darwin ]]
+source mobile/signing-target.sh
 export LEARNSCOPE_SIGNING=true
 node mobile/verify-ios.mjs
 for name in TEAM_ID CERTIFICATE CERT_PASSWORD PROFILE ASC_KEY_ID ASC_ISSUER ASC_KEY; do
@@ -29,23 +30,20 @@ if ! security import "$work/dist.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr
 fi
 unset CERT_PASSWORD
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
-printf %s "$PROFILE" | base64 -D > "$work/stage.mobileprovision"
-security cms -D -i "$work/stage.mobileprovision" > "$work/profile.plist"
-if [[ "$(/usr/libexec/PlistBuddy -c "Print :Entitlements:aps-environment" "$work/profile.plist" 2>/dev/null)" != production ]]; then
-  echo "Refresh STAGING_PROFILE_BASE64 with a distribution profile supporting Push Notifications." >&2
-  exit 1
-fi
+printf %s "$PROFILE" | base64 -D > "$work/sign.mobileprovision"
+security cms -D -i "$work/sign.mobileprovision" > "$work/profile.plist"
 uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$work/profile.plist")
 identifier=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$work/profile.plist")
-[[ "$identifier" == "$TEAM_ID.app.learnscope.mobile" ]]
+aps=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:aps-environment' "$work/profile.plist" 2>/dev/null || true)
+verify_profile "$identifier" "$aps"
 profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profiles"
-cp "$work/stage.mobileprovision" "$profiles/$uuid.mobileprovision"
+cp "$work/sign.mobileprovision" "$profiles/$uuid.mobileprovision"
 mkdir -p "$HOME/.appstoreconnect/private_keys"
 printf %s "$ASC_KEY" | base64 -D > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
 unset PROFILE ASC_KEY
 # A re-run also needs a fresh number. Apple allows three numeric components.
-number="$((1 + GITHUB_RUN_NUMBER / 100)).$((GITHUB_RUN_NUMBER % 100)).$GITHUB_RUN_ATTEMPT"
+number="$((base + GITHUB_RUN_NUMBER / 100)).$((GITHUB_RUN_NUMBER % 100)).$GITHUB_RUN_ATTEMPT"
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$work/App.xcarchive" \
   CURRENT_PROJECT_VERSION="$number" DEVELOPMENT_TEAM="$TEAM_ID" \
@@ -60,7 +58,7 @@ cat > "$work/export.plist" <<PLIST
 <key>manageAppVersionAndBuildNumber</key><false/>
 <key>signingStyle</key><string>manual</string>
 <key>teamID</key><string>$TEAM_ID</string>
-<key>provisioningProfiles</key><dict><key>app.learnscope.mobile</key><string>$uuid</string></dict>
+<key>provisioningProfiles</key><dict><key>$bundle</key><string>$uuid</string></dict>
 </dict></plist>
 PLIST
 xcodebuild -exportArchive -archivePath "$work/App.xcarchive" -exportPath "$work/export" \

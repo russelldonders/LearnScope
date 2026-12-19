@@ -3,22 +3,23 @@ import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { staging } from './config.mjs'
 
-export const redirect = 'app.learnscope.staging://auth/callback/**'
+export const redirect = 'app.learnscope.mobile.staging://auth/callback/**'
 const repo = 'repos/russelldonders/LearnScope'
-const environment = repo + '/environments/ios-staging'
-const policies = environment + '/deployment-branch-policies'
-const allowed = [{ type: 'branch', name: 'feature/mobile-app' }, { type: 'tag', name: 'mobile-testflight-*' }]
+const betaRules = [{ type: 'branch', name: 'feature/mobile-app' }, { type: 'tag', name: 'mobile-testflight-*' }]
+const liveRules = [{ type: 'tag', name: 'ios-live-internal-*' }]
 const matches = (a, b) => a.type === b.type && a.name === b.name
 
-export function verifyEnvironment(env, rules) {
+export function verifyEnvironment(env, rules, live = false) {
+  const allowed = live ? liveRules : betaRules
+  const expected = live ? 'ios-production' : 'ios-staging'
   const review = env.protection_rules?.find(rule => rule.type === 'required_reviewers')
-  if (env.name !== 'ios-staging' || !env.deployment_branch_policy?.custom_branch_policies ||
-      env.can_admins_bypass === true || review?.reviewers?.length !== 1 ||
+  if (env.name !== expected || !env.deployment_branch_policy?.custom_branch_policies ||
+      env.can_admins_bypass !== false || review?.reviewers?.length !== 1 ||
       review.reviewers[0].reviewer.login !== 'russelldonders') {
-    throw Error('Check ios-staging reviewer, administrator bypass and deployment restrictions.')
+    throw Error('Check ' + expected + ' reviewer, administrator bypass and deployment restrictions.')
   }
   if (rules.total_count !== allowed.length || !allowed.every(ref => rules.branch_policies.some(rule => matches(rule, ref)))) {
-    throw Error('Expected only feature/mobile-app branch and mobile-testflight-* tags.')
+    throw Error('Unexpected refs allowed in ' + expected)
   }
 }
 
@@ -28,11 +29,15 @@ function github(path, method = 'GET', body) {
   return JSON.parse(execFileSync('gh', args, { input: JSON.stringify(body), encoding: 'utf8' }))
 }
 
-export function configureGithub(apply, request = github) {
+export function configureGithub(apply, request = github, live = false) {
+  const name = live ? 'ios-production' : 'ios-staging'
+  const environment = repo + '/environments/' + name
+  const policies = environment + '/deployment-branch-policies'
+  const allowed = live ? liveRules : betaRules
   if (apply) {
     const list = request(repo + '/environments?per_page=100')
     if (list.total_count !== list.environments.length) throw Error('Incomplete environment list')
-    if (!list.environments.some(e => e.name === 'ios-staging')) {
+    if (!list.environments.some(e => e.name === name)) {
       const user = request('users/russelldonders')
       request(environment, 'PUT', {
         reviewers: [{ type: 'User', id: user.id }],
@@ -42,7 +47,7 @@ export function configureGithub(apply, request = github) {
       for (const policy of allowed) request(policies, 'POST', policy)
     }
   }
-  verifyEnvironment(request(environment), request(policies))
+  verifyEnvironment(request(environment), request(policies), live)
 }
 
 async function authConfig(body) {
@@ -72,7 +77,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [, , service, mode = '--check'] = process.argv
   if (!['--check', '--apply'].includes(mode)) throw Error('Choose --check or --apply')
   if (service === 'github') configureGithub(mode === '--apply')
+  else if (service === 'github-live') configureGithub(mode === '--apply', github, true)
   else if (service === 'supabase') await configureAuth(mode === '--apply')
   else throw Error('Choose github or supabase')
-  console.log(service + ' staging checks passed')
+  console.log(service + ' checks passed')
 }

@@ -1,0 +1,71 @@
+name: LearnScope internal iPhone (live data)
+on:
+  push:
+    tags: ['ios-live-internal-*']
+permissions:
+  contents: read
+  deployments: read
+concurrency:
+  group: learnscope-live-internal
+  cancel-in-progress: false
+env:
+  MOBILE_TARGET: production
+jobs:
+  validate:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      PRODUCTION_PROJECT_REF: abcdefghijklmnopqrst
+      MOBILE_PUBLIC_KEY: sb_publishable_placeholder_not_a_real_key
+      MOBILE_WEB_ORIGIN: https://live.example.invalid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify protected environment and reviewed branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node mobile/staging.mjs github-live --check
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/feature/mobile-app" --jq .object.sha)" = "$GITHUB_SHA"
+      - run: npm ci
+      - run: npm run lint && npm run test:run -- src/mobile src/components/AppHeader.test.jsx src/pages/Login.test.jsx
+      - run: npm run mobile:production
+      - run: |
+          node mobile/verify-ios.mjs
+          derived="$RUNNER_TEMP/LiveValidation"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
+          node mobile/verify-ios.mjs "$derived/Build/Products/Release-iphonesimulator/App.app"
+  internal:
+    needs: validate
+    environment: ios-production
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      PRODUCTION_PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      MOBILE_WEB_ORIGIN: ${{ vars.MOBILE_WEB_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run mobile:production
+        env:
+          MOBILE_PUBLIC_KEY: ${{ secrets.MOBILE_PUBLIC_KEY }}
+      - name: Upload internal-only build for the original Apple identifier
+        run: bash mobile/testflight.sh
+        env:
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          CERTIFICATE: ${{ secrets.DISTRIBUTION_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.DISTRIBUTION_P12_PASSWORD }}
+          PROFILE: ${{ secrets.PRODUCTION_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
