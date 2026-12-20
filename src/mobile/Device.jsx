@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLayoutEffect, useEffect, useState, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { App } from '@capacitor/app'
 import { Network } from '@capacitor/network'
 import { Browser } from '@capacitor/browser'
@@ -9,6 +9,15 @@ import { updateConnection, useOffline } from './connectivity'
 import './device.css'
 
 export default function Device() {
+  const { pathname, hash } = useLocation()
+  const previousPath = useRef(pathname)
+  useLayoutEffect(() => {
+    if (previousPath.current !== pathname && !hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+    previousPath.current = pathname
+  }, [pathname, hash])
+
   const navigate = useNavigate()
   const router = useRef(navigate)
   useEffect(() => { router.current = navigate }, [navigate])

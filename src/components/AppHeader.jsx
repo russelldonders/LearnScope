@@ -192,7 +192,7 @@ export default function AppHeader({
               aria-label={pendingActionCount > 0 ? `${t('nav.actions')}, ${pendingActionCount} pending` : t('nav.actions')}
               aria-expanded={notificationsOpen}
               aria-controls="notification-drawer"
-              className={`relative flex w-9 h-9 items-center justify-center rounded-full border shrink-0 ${
+              className={`header-circle relative flex w-9 h-9 items-center justify-center rounded-full border shrink-0 ${
                 notificationsOpen || location.pathname === '/actions'
                   ? 'border-[var(--org-primary,var(--color-moss))] text-[var(--org-text,var(--color-ink))]'
                   : 'border-hairline text-[var(--org-text,var(--color-ink))] hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]'
@@ -218,7 +218,7 @@ export default function AppHeader({
                 className="flex items-center gap-2"
               >
                 <span
-                  className={`flex items-center justify-center w-9 h-9 rounded-full border shrink-0 overflow-hidden ${
+                  className={`header-circle flex items-center justify-center w-9 h-9 rounded-full border shrink-0 overflow-hidden ${
                     location.pathname.startsWith('/profile')
                       ? 'border-[var(--org-primary,var(--color-moss))] text-[var(--org-text,var(--color-ink))]'
                       : 'border-hairline text-[var(--org-text,var(--color-ink))] hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]'

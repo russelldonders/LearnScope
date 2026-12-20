@@ -2,7 +2,7 @@ import CaptureFiles from './CaptureFiles'
 import RecordActivityModal from '../components/RecordActivityModal'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, useLocation } from 'react-router-dom'
 import { settings, staging } from '../../mobile/config.mjs'
 import { callback, nativeAuth } from './auth'
 import { mobileFetch } from './transport'
@@ -210,5 +210,26 @@ it('rejects staged endpoints, mismatched builds and privileged production inputs
     { MOBILE_TARGET: 'staging' }, { MOBILE_WEB_ORIGIN: 'https://preview.example.org' },
     { MOBILE_PUBLIC_KEY: 'sb_secret_xxxxxxxxxxxxxxxxxxxxxxxxxxx' }]) {
     expect(() => settings({ ...env, ...patch }, 'production')).toThrow()
+  }
+})
+
+it('starts new mobile sections at the top while preserving filters and anchors', async () => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  try {
+    await act(async () => {
+      render(<MemoryRouter initialEntries={['/dashboard']}>
+        <Device />
+        <Link to="/skills">Skills</Link>
+        <Link to="/skills?filter=all">Filter</Link>
+        <Link to="/learning#course">Course</Link>
+      </MemoryRouter>)
+    })
+    fireEvent.click(screen.getByText('Skills'))
+    expect(scroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+    fireEvent.click(screen.getByText('Filter'))
+    fireEvent.click(screen.getByText('Course'))
+    expect(scroll).toHaveBeenCalledTimes(1)
+  } finally {
+    scroll.mockRestore()
   }
 })

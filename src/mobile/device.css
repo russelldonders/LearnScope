@@ -6,6 +6,8 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 body:has(.device-tabs) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+/* Match the minimum button height so the bell and avatar stay circular. */
+.header-circle { width: 44px; height: 44px; }
 .device-tabs {
   position: fixed;
   inset: auto 0 0;
