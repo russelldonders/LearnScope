@@ -12,7 +12,7 @@ env:
   MOBILE_TARGET: production
 jobs:
   validate:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     env:
       PRODUCTION_PROJECT_REF: abcdefghijklmnopqrst
@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify iOS SDK
+        run: bash mobile/check-sdk.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -43,7 +45,7 @@ jobs:
   internal:
     needs: validate
     environment: ios-production
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       PRODUCTION_PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
@@ -52,6 +54,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify iOS SDK
+        run: bash mobile/check-sdk.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 24
