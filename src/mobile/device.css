@@ -97,3 +97,10 @@ input, textarea, select { font-size: max(16px, 1rem); }
   display: block; width: 100%; background: var(--color-paper); color: var(--color-ink);
   border: 1px solid var(--color-hairline); border-radius: .6rem; padding: .65rem; margin-top: .25rem;
 }
+
+/* The document root scrolls independently of AccessibleDialog's body lock. */
+html:has([role="dialog"][aria-modal="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.offline-panel > .overflow-y-auto { overscroll-behavior: contain; }

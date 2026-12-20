@@ -30,7 +30,36 @@ export async function checkDrawer(browser) {
       await button.tap()
       await page.getByRole('dialog').waitFor({ state: 'detached' })
     }
+    await page.evaluate(() => {
+      document.body.dataset.capture = ''
+      document.body.style.height = '3000px'
+      window.scrollTo(0, 450)
+    })
+    await page.addScriptTag({ content: output.find(file => file.type === 'chunk').code })
+    const content = page.getByText('Activity evidence').locator('..')
+    const close = page.getByRole('button', { name: 'Close', exact: true })
+    const before = await close.boundingBox()
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden')
+    const session = await page.context().newCDPSession(page)
+    const box = await content.boundingBox()
+    const swipe = async () => {
+      for (let i = 0; i <= 8; i++) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: width / 2, y: box.y + box.height * (0.8 - i * 0.07) }],
+        })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    await swipe()
+    await page.waitForFunction(() => document.querySelector('[role="dialog"] .overflow-y-auto').scrollTop > 0)
+    assert.deepEqual(await close.boundingBox(), before)
+    await content.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await swipe()
+    await close.tap()
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    assert.equal(await page.evaluate(() => window.scrollY), 450)
     await page.close()
-    console.log(width, 'drawer safe area and dismissal passed')
+    console.log(width, 'drawer and capture scrolling passed')
   }
 }

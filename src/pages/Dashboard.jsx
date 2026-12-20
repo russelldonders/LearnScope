@@ -1,4 +1,4 @@
-import AccessibleDialog from '../components/AccessibleDialog'
+import CaptureSheet from '../mobile/CaptureSheet'
 import HomeActions from '../mobile/HomeActions'
 import { useEffect, useState } from 'react'
 import { MoreWaysToProgress, NeedsYourAttention } from '../components/SkillsMomentum'
@@ -232,19 +232,14 @@ export default function Dashboard() {
         )}
 
         {capturing && !loading && (
-          <AccessibleDialog label="Capture" onClose={closeCapture} closeOnBackdrop={false}
-            overlayClassName="!items-end" panelClassName="w-full max-w-lg max-h-full overflow-y-auto bg-card text-ink rounded-2xl p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs uppercase tracking-widest">Capture</span>
-              <button type="button" className="w-11 text-2xl" aria-label="Close" onClick={closeCapture}>×</button>
-            </div>
+          <CaptureSheet onClose={closeCapture}>
             {counts.skills > 0 ? (
               <QuickActivityLog inDialog user={user} goalItems={goals} onLogged={handleQuickLogged}
                 repeatRequest={repeatRequest} onCapture={openEvidence} />
             ) : (
               <Link to="/skills" className="block py-4 text-moss underline">{t('dashboard.gettingStarted.logActivityNeedsSkill')}</Link>
             )}
-          </AccessibleDialog>
+          </CaptureSheet>
         )}
 
         {/* Anything overdue leads the page; nothing shows when nothing is. */}
