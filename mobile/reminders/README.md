@@ -1,0 +1,37 @@
+# Goal check-ins for LearnScope Beta
+
+Only the staging project `ussqcmfxbbtncjvepuyn` and Apple topic `app.learnscope.mobile.staging` are supported. This is an internal pilot. The mobile build alone cannot send notifications.
+
+## Set up once
+
+1. In the [staging SQL editor](https://supabase.com/dashboard/project/ussqcmfxbbtncjvepuyn/sql/new), verify the project reference and apply [staging.sql](staging.sql) as the project owner. Keep this file outside automatic migrations. It creates private tables with RLS, a view and four RPCs. Leave the private schema out of the exposed schema list. Check that calling beta_goal_candidates as authenticated fails. Test on actual staging before trusting a new Supabase Auth schema version.
+2. In [Apple Developer Keys](https://developer.apple.com/account/resources/authkeys/list), use an APNs signing key authorised for **production APNs** and the Beta topic. TestFlight uses production Apple transport for both apps. Prefer topic-specific access. A compatible existing key is fine. App Store Connect upload keys cannot sign pushes. Save the .p8 securely when created. Keep the current push-enabled Beta profile.
+3. Run one copy of the worker on an always-on **trusted** staging machine with Node 24.10+ and outbound HTTPS including HTTP/2 to Apple. No public endpoint, npm installation or additional database scheduler is needed. The worker uses native Node modules and the repository's shared goal logic. Use an unprivileged account and a reviewed checkout. Supply these server-only settings through the host secret manager or a file readable only by that account, outside the checkout.
+
+| Name | Source |
+| --- | --- |
+| BETA_SUPABASE_SERVICE_ROLE_KEY | Staging legacy service_role JWT, checked for project and role before use. This has broad privileges. |
+| APNS_TEAM_ID | Apple developer team identifier |
+| APNS_KEY_ID | APNs signing key identifier |
+| APNS_KEY_FILE | Absolute path to a read-only APNs .p8 file on the worker |
+
+Never use VITE variables, mobile build environments, public workflow logs or chat for these secrets. Run from the repository root with the host's process supervisor configured to restart on failure. For a local pilot the following uses an external environment file. Delivery stops while the machine sleeps.
+
+```sh
+node --env-file=/etc/learnscope/beta-reminders.env mobile/reminders/worker.mjs
+```
+
+The worker checks immediately and then every five minutes. Monitor the aggregate accepted, expired and failed counts. Apple acceptance does not guarantee display. Stop the process to pause all deliveries. To turn off a single device use Profile or sign out. A revoked session cascades to its registration. A failed network request during logout also triggers an attempt to unregister with iOS. Reopening on a different login revokes the previous installation binding when connected.
+
+## Behaviour and limitations
+
+- Off until Profile → Goal reminders → Enable reminders. One phone per account. Re-save after travel to adopt a new timezone. Equal quiet-hour endpoints disable quiet hours. Missing local times during DST or downtime skip the check. The local-day claim prevents repeated-hour duplicates.
+- The ten-minute window starts at the preferred time. Active goals use the same goalDueOn and computeGoalProgress functions as the dashboard. A target already reached, an upper limit, an activity recorded for today or a matching entry saved in the last four hours suppresses that goal. An unrelated goal can still trigger one generic alert. Only synced activities count.
+- The private database returns date and measurement data for owned skills, including secondary skill links. It rechecks preference revision, session and scheduling at claim time. Claiming before delivery trades retries for at most one attempt per local day, even during failures. Edits after the snapshot can race a send. Invalid tokens are removed by revision. A generic tap opens Capture when signed in. No arbitrary routes, names, goal details or evidence are sent to Apple.
+- Designed for a small Beta group. Before scaling add pagination, bounded delivery concurrency and monitoring. The current single worker scans due registrations and reads matching history. Review PostgREST row limits before expanding the pilot.
+
+## Verification
+
+Run `node mobile/reminders/test.mjs` and `npm run test:run -- src/mobile src/lib/skillGoalProgress.test.js`. The database test uses disposable PGlite fixtures and a simulated HTTP/2 Apple response. CI checks both app identities.
+
+After staging setup, approve a new Beta upload. On an iPhone with a test account and a skill, create an unmet daily activity goal. Set a reminder five minutes ahead, outside quiet hours, enable weekends if needed and allow iOS notifications. Background the app and check the lock screen and tap path. Confirm offline behaviour, denied permission, logout, account change, quiet hours and a completed target separately. Use a different test account or day for each successful delivery. Confirm that a second check on the same day sends nothing. Verify production has no Goal reminders control.

@@ -1,4 +1,4 @@
-import { XAPI_VERBS } from './xapiVerbs'
+import { XAPI_VERBS } from './xapiVerbs.js'
 
 export const SKILL_EXTENSION_IRI = 'https://learnscope.app/xapi/extensions/skill'
 export const EXPERIENCE_EXTENSION_IRI = 'https://learnscope.app/xapi/extensions/experience'

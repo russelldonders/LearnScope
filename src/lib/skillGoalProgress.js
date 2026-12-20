@@ -6,7 +6,7 @@ import {
   isDiagnosticStatement,
   isPeerRatingStatement,
   measurementsFromStatement,
-} from './xapiStatement'
+} from './xapiStatement.js'
 
 // Pure goal logic: how a goal's values are read back out of the activity log
 // and turned into progress. Nothing here is stored -- progress is always
