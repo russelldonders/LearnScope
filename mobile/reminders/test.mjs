@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { EventEmitter } from 'node:events'
-import { needsLog, tick, sender } from './worker.mjs'
+import { sender } from './worker.mjs'
+import { needsLog, tick } from './policy.mjs'
 
 const goal = { status: 'active', started_on: '2026-01-01', period: 'week', measure_kind: 'activities',
   aggregation: 'total', target_value: 7, direction: 'higher' }
@@ -116,3 +117,36 @@ const send = sender({ APNS_TEAM_ID: 'TESTTEAM01', APNS_KEY_ID: 'TESTKEY001' }, p
 const success = await tick(async name => name === 'candidates' ? [first] : token, send)
 assert.equal(success.accepted, 1)
 console.log('Mock APNs request and signed provider token passed')
+
+// Exercise the deployed handler with synthetic secrets and an in-memory ticket.
+const { handle } = await import('./edge.mjs')
+const env = name => ({
+  SUPABASE_URL: 'https://ussqcmfxbbtncjvepuyn.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'mock-service',
+  APNS_TEAM_ID: 'MY22X7Q4MK', APNS_KEY_ID: 'TESTKEY001',
+  APNS_PRIVATE_KEY_BASE64: btoa(privateKey.export({ type: 'pkcs8', format: 'pem' })),
+})[name]
+let sent = 0
+let tickets = [true, false, null]
+const http = async (url, options) => {
+  if (url.endsWith('_ticket')) return Response.json(tickets.shift())
+  if (url.endsWith('_candidates')) return Response.json([first])
+  if (url.endsWith('_claim')) return Response.json(token)
+  if (url === 'https://api.push.apple.com/') return new Response(null, { status: 405 })
+  assert.equal(url, 'https://api.push.apple.com/3/device/' + token)
+  assert.equal(options.headers['apns-topic'], 'app.learnscope.mobile.staging')
+  assert.ok(!JSON.stringify(options).includes('mock-service'))
+  const [h, p, sig] = options.headers.authorization.slice(7).split('.')
+  assert.ok(verify('sha256', Buffer.from(h + '.' + p),
+    { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url')))
+  sent++
+  return new Response()
+}
+const run = () => handle(new Request('https://example.invalid', { method: 'POST', headers: { 'x-beta-ticket': id(7) } }), env, http)
+assert.equal((await handle(new Request('https://example.invalid'), env, http)).status, 403)
+assert.equal((await (await run()).json()).signed, true)
+assert.equal(sent, 0)
+assert.equal((await (await run()).json()).accepted, 1)
+assert.equal((await run()).status, 403)
+assert.equal(sent, 1)
+console.log('Edge probe, delivery and replay rejection passed')

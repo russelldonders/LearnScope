@@ -2,7 +2,15 @@
 
 Only the staging project `ussqcmfxbbtncjvepuyn` and Apple topic `app.learnscope.mobile.staging` are supported. This is an internal pilot. The mobile build alone cannot send notifications.
 
-## Set up once
+## Hosted Beta deployment
+
+The Supabase Edge Function and Cron replace the standalone worker. Do not run both. Only install in LearnScope Staging. Apply staging.sql first, then scheduler.sql. Configure APNS_TEAM_ID, APNS_KEY_ID and APNS_PRIVATE_KEY_BASE64 (base64 of the complete PEM file) in staging Edge secrets. The runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+
+Bundle from the repository root with `node_modules/.bin/rolldown mobile/reminders/index.ts -f esm --minify -o /tmp/beta-edge.js`. Deploy that single bundle as index.ts for beta-goal-reminders. Gateway JWT verification is off because each invocation instead requires a single-use database ticket lasting 90 seconds. Keep the private schema inaccessible to app users. The function accepts no client-specified notification content or destination.
+
+Run `select beta_push.enqueue(true)` in staging. Look up the returned request ID in net._http_response. A signed probe with endpointStatus 405 is expected because the connectivity check uses GET with no token or device. Only an actual alert verifies Apple authorisation. Apply enable.sql after verification. Cron checks every five minutes and only enqueues when registrations are due. Inspect cron.job_run_details and net._http_response for errors and aggregate delivery counts. Pause with `select cron.unschedule('learnscope-beta-goals')`. Never print APNs tokens, request headers or secrets. Run the test suite after editing the shared policy and redeploy the bundle.
+
+## Standalone alternative
 
 1. In the [staging SQL editor](https://supabase.com/dashboard/project/ussqcmfxbbtncjvepuyn/sql/new), verify the project reference and apply [staging.sql](staging.sql) as the project owner. Keep this file outside automatic migrations. It creates private tables with RLS, a view and four RPCs. Leave the private schema out of the exposed schema list. Check that calling beta_goal_candidates as authenticated fails. Test on actual staging before trusting a new Supabase Auth schema version.
 2. In [Apple Developer Keys](https://developer.apple.com/account/resources/authkeys/list), use an APNs signing key authorised for **production APNs** and the Beta topic. TestFlight uses production Apple transport for both apps. Prefer topic-specific access. A compatible existing key is fine. App Store Connect upload keys cannot sign pushes. Save the .p8 securely when created. Keep the current push-enabled Beta profile.
