@@ -54,7 +54,7 @@ export default function PushTest() {
   return (
     <section className="mb-4 rounded-xl border border-secondary p-4 text-sm text-ink">
       <h3 className="font-semibold">Test iPhone notifications</h3>
-      <p>Allow a manual push test on this device. Automatic reminders are off.</p>
+      <p>Allow a manual push test on this device. Manage goal reminders in Profile.</p>
       <p role="status">{status}</p>
       {token ? (
         <input readOnly aria-label="Apple device token" value={token} onFocus={event => event.target.select()}

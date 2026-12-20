@@ -29,6 +29,8 @@ const chunks = readdirSync(assets).filter(f => f.endsWith('.js')).map(f => readF
 const markers = ['https://' + ref + '.supabase.co', 'learnscope-' + target + '-' + ref + '-auth', expected.appId]
 if (process.env.MOBILE_WEB_ORIGIN) markers.push(process.env.MOBILE_WEB_ORIGIN)
 for (const marker of markers) assert.ok(chunks.some(js => js.includes(marker)), 'Missing ' + target + ' build marker')
+if (stage) assert.ok(config.packageClassList.includes('PushNotificationsPlugin'))
+assert.equal(chunks.some(js => js.includes('beta_goal_settings')), stage, 'Goal notifications must be Beta only')
 const other = stage ? 'learnscope-production-' : 'learnscope-staging-'
 assert.ok(!chunks.some(js => js.includes(other)), 'Mixed session namespaces')
 if (!stage) {

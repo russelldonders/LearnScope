@@ -29,8 +29,8 @@ try {
     await page.addInitScript(() => {
       window.CapacitorCustomPlatform = { name: 'ios' }
       window.Capacitor = {
-        PluginHeaders: ['SecureStorage', 'App', 'Network'].map(name => ({
-          name, methods: ['internalGetItem', 'internalRemoveItem', 'getLaunchUrl', 'getStatus'].map(name => ({ name, rtype: 'promise' })),
+        PluginHeaders: ['SecureStorage', 'App', 'Network', 'PushNotifications'].map(name => ({
+          name, methods: [{ name: 'addListener', rtype: 'callback' }, ...['internalGetItem', 'internalRemoveItem', 'getLaunchUrl', 'getStatus'].map(name => ({ name, rtype: 'promise' }))],
         })),
         nativeCallback: () => '1',
         nativePromise: async (_, method) => method === 'getStatus' ? { connected: true } : { data: null },

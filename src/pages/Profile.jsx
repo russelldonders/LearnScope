@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -12,6 +12,9 @@ import { LANGUAGES } from '../lib/languages'
 import { getMyAccountOwnership } from '../lib/accountOwnership'
 import { formatAbsoluteDate } from '../lib/dates'
 import { invalidateHeaderCache } from '../lib/headerCache'
+
+const GoalSettings = import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile.staging'
+  ? lazy(() => import('../mobile/GoalReminders').then(m => ({ default: m.GoalSettings }))) : null
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light' },
@@ -228,6 +231,7 @@ export default function Profile() {
               </div>
             )}
 
+            {GoalSettings && <Suspense fallback={null}><GoalSettings /></Suspense>}
             <div className="bg-card border border-hairline rounded-lg p-6">
               <h3 className="font-display text-lg text-ink mb-1">Appearance</h3>
               <p className="text-sm text-secondary mb-4">
