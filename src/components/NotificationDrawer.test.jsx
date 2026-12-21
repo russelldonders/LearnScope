@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import NotificationDrawer from './NotificationDrawer'
 
+afterEach(cleanup)
 function item(index) {
   return {
     id: `notification-${index}`,
@@ -48,4 +49,18 @@ describe('NotificationDrawer', () => {
     expect(screen.getByText('Notification 9')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /View all/ })).not.toBeInTheDocument()
   })
+})
+
+vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'ios' } }))
+
+it('keeps manual push diagnostics out of the Beta iPhone drawer', () => {
+  vi.stubGlobal('location', new URL('https://staging.localhost/dashboard'))
+  try {
+    renderDrawer()
+    expect(screen.getByText('Notification 1')).toBeTruthy()
+    expect(screen.queryByText('Test iPhone notifications')).toBeNull()
+    expect(screen.queryByLabelText('Apple device token')).toBeNull()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
