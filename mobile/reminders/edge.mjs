@@ -1,7 +1,7 @@
-import { staging, betaId } from '../config.mjs'
+import { staging, mockRef, identity } from '../config.mjs'
 import { tick } from './policy.mjs'
 
-const base = 'https://' + staging + '.supabase.co'
+
 const apple = 'https://api.push.apple.com'
 const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0))
 const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
@@ -20,15 +20,23 @@ async function provider(env) {
   return unsigned + '.' + encode(new Uint8Array(signature))
 }
 
-export async function handle(request, env, http = fetch) {
-  const ticket = request.headers.get('x-beta-ticket')
+export async function handle(request, env, http = fetch, liveRef = null) {
+  // The release bundle pins the project. No request fields choose a backend.
+  const live = liveRef !== null
+  if (live && (!/^[a-z]{20}$/.test(liveRef) || liveRef === staging || liveRef === mockRef)) {
+    return new Response(null, { status: 503 })
+  }
+  const base = 'https://' + (live ? liveRef : staging) + '.supabase.co'
+  const app = identity(live ? 'production' : 'staging')
+  const prefix = live ? 'live' : 'beta'
+  const ticket = request.headers.get('x-' + prefix + '-ticket')
   if (request.method !== 'POST' || !/^[a-f0-9-]{36}$/.test(ticket)) return new Response(null, { status: 403 })
   let step = 'database'
   try {
     if (env('SUPABASE_URL') !== base) throw Error()
     const key = env('SUPABASE_SERVICE_ROLE_KEY')
     async function rpc(name, args = {}) {
-      const response = await http(base + '/rest/v1/rpc/beta_goal_' + name, {
+      const response = await http(base + '/rest/v1/rpc/' + prefix + '_goal_' + name, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
         headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify(args),
@@ -50,9 +58,9 @@ export async function handle(request, env, http = fetch) {
     const result = await tick(rpc, async (token, message) => {
       const response = await http(apple + '/3/device/' + token, {
         method: 'POST', signal: AbortSignal.timeout(10000), redirect: 'error',
-        headers: { authorization: 'bearer ' + jwt, 'apns-topic': betaId, 'apns-push-type': 'alert',
+        headers: { authorization: 'bearer ' + jwt, 'apns-topic': app.appId, 'apns-push-type': 'alert',
           'apns-priority': '10', 'apns-expiration': '0', 'apns-collapse-id': 'goal-check-in' },
-        body: JSON.stringify(message),
+        body: JSON.stringify({ ...message, aps: { ...message.aps, alert: { ...message.aps.alert, title: app.appName } } }),
       })
       const reason = response.ok ? null : (await response.json().catch(() => ({}))).reason
       return { status: response.status, reason }

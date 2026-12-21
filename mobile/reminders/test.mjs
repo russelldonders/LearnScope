@@ -150,3 +150,19 @@ assert.equal((await (await run()).json()).accepted, 1)
 assert.equal((await run()).status, 403)
 assert.equal(sent, 1)
 console.log('Edge probe, delivery and replay rejection passed')
+
+const liveRef = 'zzzzzzzzzzzzzzzzzzzz'
+const liveURL = 'https://' + liveRef + '.supabase.co'
+const liveEnv = name => name === 'SUPABASE_URL' ? liveURL : env(name)
+const liveRequest = new Request('https://example.invalid', { method: 'POST', headers: { 'x-live-ticket': id(8) } })
+const liveHttp = async (url, options) => {
+  if (url.startsWith(liveURL + '/rest/v1/rpc/live_goal_')) return http(url, options)
+  assert.equal(options.headers['apns-topic'], 'app.learnscope.mobile')
+  assert.equal(JSON.parse(options.body).aps.alert.title, 'LearnScope')
+  return new Response()
+}
+tickets = [false]
+assert.equal((await handle(liveRequest, env, liveHttp, liveRef)).status, 503)
+assert.equal((await handle(liveRequest, liveEnv, liveHttp)).status, 403)
+assert.equal((await (await handle(liveRequest, liveEnv, liveHttp, liveRef)).json()).accepted, 1)
+console.log('Production topic and wrong-project rejection passed')

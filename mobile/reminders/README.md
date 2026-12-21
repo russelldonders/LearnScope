@@ -1,6 +1,6 @@
 # Goal check-ins for LearnScope Beta
 
-Only the staging project `ussqcmfxbbtncjvepuyn` and Apple topic `app.learnscope.mobile.staging` are supported. This is an internal pilot. The mobile build alone cannot send notifications.
+For the Beta setup only the staging project `ussqcmfxbbtncjvepuyn` and Apple topic `app.learnscope.mobile.staging` are supported. This is an internal pilot. The mobile build alone cannot send notifications.
 
 ## Hosted Beta deployment
 
@@ -43,3 +43,11 @@ The worker checks immediately and then every five minutes. Monitor the aggregate
 Run `node mobile/reminders/test.mjs` and `npm run test:run -- src/mobile src/lib/skillGoalProgress.test.js`. The database test uses disposable PGlite fixtures and a simulated HTTP/2 Apple response. CI checks both app identities.
 
 After staging setup, approve a new Beta upload. On an iPhone with a test account and a skill, create an unmet daily activity goal. Set a reminder five minutes ahead, outside quiet hours, enable weekends if needed and allow iOS notifications. Background the app and check the lock screen and tap path. Confirm offline behaviour, denied permission, logout, account change, quiet hours and a completed target separately. Use a different test account or day for each successful delivery. Confirm that a second check on the same day sends nothing. Verify production has no Goal reminders control.
+
+## Preparing the production internal TestFlight pilot
+
+After approval for live database changes, verify the actual project reference against the production build. Run `PRODUCTION_PROJECT_REF=<ref> node mobile/reminders/prepare-live.mjs /tmp/learnscope-live` from the repo root, using a new output directory. This only generates files. It does not deploy them.
+
+Review live.sql and scheduler.sql, verify there are no conflicting objects and apply to the authorised live project in that order. Confirm RLS and service-only claims, and check the settings RPC as a signed-in test user. Configure production Edge secrets with the production topic-specific APNs key. Deploy index.js as live-goal-reminders using the same single-use ticket authentication as Beta. Probe with `select live_push.enqueue(true)` and inspect the matching response. Apply enable.sql last. Pause with `select cron.unschedule('learnscope-live-goals')`. No Beta devices, tokens or preferences transfer.
+
+Enable Push Notifications for app.learnscope.mobile and regenerate the App Store Connect profile. Replace PRODUCTION_PROFILE_BASE64 in ios-production. Sign only via the protected internal workflow. Opt in on the test iPhone and verify a scheduled alert and tap to Capture before expanding access. The offline queue remains disabled. The small pilot limitations above also apply to this environment.
