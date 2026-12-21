@@ -47,7 +47,7 @@ function Settings({ owner }) {
       setMessage(enable ? 'Reminders saved.' : 'Reminders off.')
     } catch (error) {
       setMessage(error.message === 'permission'
-        ? 'Allow notifications for LearnScope Beta in iPhone Settings, then try again.'
+        ? 'Allow notifications for this app in iPhone Settings, then try again.'
         : 'Could not confirm this change. Reopen your profile to check before retrying.')
     } finally { setBusy(false) }
   }

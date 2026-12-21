@@ -2,9 +2,11 @@ import { supabase } from '../lib/supabaseClient'
 
 import { nativeAuth } from './auth'
 
+const live = import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile'
+
 let installation
 async function phoneId() {
-  const key = 'learnscope-beta-push-installation'
+  const key = live ? 'learnscope-live-push-installation' : 'learnscope-beta-push-installation'
   const saved = await nativeAuth.storage.getItem(key)
   if (saved) return saved
   const id = crypto.randomUUID()
@@ -14,7 +16,7 @@ async function phoneId() {
 
 export async function preference(op, owner, prefs = {}) {
   installation ??= phoneId().catch(error => { installation = null; throw error })
-  const { data, error } = await supabase.rpc('beta_goal_settings', { op, prefs: { ...prefs, owner, installation: await installation } })
+  const { data, error } = await supabase.rpc(live ? 'live_goal_settings' : 'beta_goal_settings', { op, prefs: { ...prefs, owner, installation: await installation } })
   if (error) throw error
   return data
 }

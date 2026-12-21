@@ -72,5 +72,7 @@ it('requires the matching Apple profile and an internal release tag for live bui
   expect(accepts('staging', live)).toBe(false)
   expect(accepts('production', beta)).toBe(false)
   expect(accepts('production', live, '', 'refs/heads/feature/mobile-app')).toBe(false)
+  expect(accepts('production', live, '')).toBe(false)
+  expect(accepts('production', live, 'development')).toBe(false)
   expect(accepts('production', live)).toBe(true)
 })

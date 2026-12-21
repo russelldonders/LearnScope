@@ -89,7 +89,7 @@ const OrganisationWorkspace = lazyRoute(() => import('./pages/organisation/Organ
 // they're signed in so the first tap to each opens straight away.
 const PRELOADED_PAGES = [Dashboard, Skills, SkillDetail, Experience, Learning, Activity]
 
-const GoalPushListener = import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile.staging'
+const GoalPushListener = import.meta.env.MODE === 'mobile'
   ? lazyRoute(() => import('./mobile/GoalReminders').then(m => ({ default: m.GoalPushListener }))) : null
 const Device = import.meta.env.MODE === 'mobile' ? lazyRoute(() => import('./mobile/Device')) : null
 const Offline = import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_OFFLINE !== 'disabled' ? lazyRoute(() => import('./mobile/offline/Offline')) : null

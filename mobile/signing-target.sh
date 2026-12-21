@@ -14,8 +14,8 @@ esac
 
 verify_profile() {
   [[ "$1" == "$TEAM_ID.$bundle" ]] || { echo "Profile does not match this team and app." >&2; return 1; }
-  if [[ "$bundle" == app.learnscope.mobile.staging && "$2" != production ]]; then
-    echo "Refresh BETA_PROFILE_BASE64 with a distribution profile supporting Push Notifications." >&2
+  if [[ "$2" != production ]]; then
+    echo "Refresh the matching provisioning profile to support Push Notifications." >&2
     return 1
   fi
 }

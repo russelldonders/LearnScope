@@ -13,7 +13,7 @@ import { getMyAccountOwnership } from '../lib/accountOwnership'
 import { formatAbsoluteDate } from '../lib/dates'
 import { invalidateHeaderCache } from '../lib/headerCache'
 
-const GoalSettings = import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile.staging'
+const GoalSettings = import.meta.env.MODE === 'mobile'
   ? lazy(() => import('../mobile/GoalReminders').then(m => ({ default: m.GoalSettings }))) : null
 
 const THEME_OPTIONS = [

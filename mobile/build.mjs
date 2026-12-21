@@ -27,7 +27,7 @@ await build({
 copyFileSync('mobile/mark.svg', webDir + '/favicon.svg')
 writeFileSync('ios/App/Mobile.xcconfig', [
   'PRODUCT_BUNDLE_IDENTIFIER = ' + appId,
-  process.argv[2] === 'staging' ? 'CODE_SIGN_ENTITLEMENTS = App/Push.entitlements' : '',
+  'CODE_SIGN_ENTITLEMENTS = App/Push.entitlements',
   'MOBILE_ICON = ' + icon,
   'MOBILE_NAME = ' + appName,
   'MOBILE_SCHEME = ' + scheme,

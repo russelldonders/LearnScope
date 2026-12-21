@@ -332,7 +332,7 @@ export function AuthProvider({ children }) {
         const { beforeLogout } = await import('../mobile/offline/vault')
         if (!(await beforeLogout(userId))) return { error: new Error('Sign out cancelled') }
       }
-      if (userId && import.meta.env.MODE === 'mobile' && import.meta.env.VITE_MOBILE_SCHEME === 'app.learnscope.mobile.staging') {
+      if (userId && import.meta.env.MODE === 'mobile') {
         await import('../mobile/goalPush').then(m => m.disconnectPush(userId)).catch(() => {})
       }
       invalidateHeaderCache()
